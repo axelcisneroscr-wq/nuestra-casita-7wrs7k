@@ -106,10 +106,10 @@ function hills(y,nf){const cols=nf>.5?['#2b3352','#222a44','#1c2338']:['#9db07e'
 /* ---------- la casa ---------- */
 const HW=1177,HH=1337;
 const ROOMS={
- dormitorio:{n:'Dormitorio',r:[100,262,512,378],f:614,d:'Donde terminan todos los días. Aquí se duerme abrazados y se sueña juntos.'},
+ dormitorio:{n:'Dormitorio',r:[100,262,512,378],f:614,d:'Donde terminan todos los días. Acá se duerme abrazados y se sueña juntos.'},
  estudio:{n:'Estudio',r:[628,262,440,378],f:614,d:'Libros, fotos y recuerdos. Ideal para jugar a la memoria.'},
- sala:{n:'Sala',r:[100,668,482,372],f:1012,d:'Sofá, mantita y canchita. Y si suena música, se baila.'},
- cocina:{n:'Cocina',r:[600,668,538,372],f:1012,d:'Aquí se cocina en equipo: uno revuelve y la otra prueba.'},
+ sala:{n:'Sala',r:[100,668,482,372],f:1012,d:'Sofá, mantita y pochoclo. Y si suena música, se baila.'},
+ cocina:{n:'Cocina',r:[600,668,538,372],f:1012,d:'Acá se cocina en equipo: uno revuelve y la otra prueba.'},
  jardin:{n:'Jardín',r:[110,890,960,447],f:1262,d:'El columpio, el buzón con cartas y una flor que crece cada día que la riegas.'}};
 let houseNight=null;
 function buildNight(){const i=IMG.casa;if(!ok(i))return;const c=document.createElement('canvas');c.width=HW;c.height=HH;const x=c.getContext('2d');x.drawImage(i,0,0);
@@ -156,7 +156,8 @@ const house={hs:1,hx:0,hy:0,
   <button class="act" id="qSue"><img src="a/i_estrella.webp" alt=""><span>Soñar</span></button>
   <button class="act" id="qJue"><img src="a/i_corazon_oro.webp" alt=""><span>Juegos</span></button></div>`);
   $('#panel').style.background='none';$('#panel').style.pointerEvents='none';$('#panel').firstElementChild.style.pointerEvents='auto';$('#qCartas').onclick=()=>{sfx.tap();letters()};$('#qSue').onclick=()=>{sfx.tap();dreams()};$('#qJue').onclick=()=>{sfx.tap();gamesMenu()};
-  if(S.hint){setTimeout(()=>scene===house&&toast('Toca un cuarto para entrar 🏠',3500),600)}},
+  if(is16()&&!S.read['fiesta-'+today()]){S.read['fiesta-'+today()]=1;save();setTimeout(()=>{if(scene!==house)return;for(let i=0;i<5;i++)setTimeout(()=>{burst(R(100,W-100),R(300,700),14);burst(R(100,W-100),R(300,700),6,'spark')},i*250);sfx.win();addHearts(16);toast('¡Feliz 16! 🎉 Hoy es nuestro día: +16 ♥ y una carta nueva en el buzón',5000)},700)}
+  else if(S.hint){setTimeout(()=>scene===house&&toast('Tocá un cuarto para entrar 🏠',3500),600)}},
  exit(){$('#panel').style.background='';$('#panel').style.pointerEvents=''},
  resize(){this.layout()},
  sleeping(){const h=hourNow();return S.sky==='auto'?(h>=23||h<7):S.sky==='noche'},
@@ -170,6 +171,7 @@ const house={hs:1,hx:0,hy:0,
   // humo de chimenea
   if(!calm&&Math.random()<dt*3){const[cx,cy]=this.P(915,40);fx.push({k:'steam',x:cx+R(-8,8),y:cy,vx:R(5,20),vy:R(-40,-25),life:2.5,max:2.5,s:12})}
   drawHouseSrc(0,0,HW,HH,this.hx,this.hy,HW*this.hs,HH*this.hs,nf);
+  draw16(this.hy+HH*this.hs*.05,0);
   flowerDraw(this.P.bind(this),this.hs);
   const r=ROOMS[couple.room],[rx]=this.P(r.r[0],0),rw=r.r[2]*this.hs,fy=this.P(0,r.f)[1],ch=r.r[3]*this.hs*(couple.room==='jardin'?.38:.56);
   if(this.sleeping()){const[bx,by]=this.P(287,618);img('p_cama',bx,by,372*this.hs,null,{ax:.5,ay:1,sy:1+Math.sin(T*1.3)*.008});if(Math.random()<dt*.8)fx.push({k:'z',txt:'z',x:bx+R(0,30),y:by-150*this.hs,vx:14,vy:-30,life:2.2,max:2.2,s:R(18,28),c:'#e8ecff'})}
@@ -229,8 +231,8 @@ function tapCats(x,y,room,rx,rw,fy,ch){for(const c of cats){if(c.room!==room||(c
    c.chase=null;return true}}return false}
 /* robot guardián */
 const robot={wave:0,line:0};
-const ROBOT_LINES=()=>[`Bip bup. Sincronía de pareja: ${sync()} %`,'Protegiendo la casita 💗','Detecto mucho amor en esta casa','Bip. Recordatorio: abrazar al humano','Modo guardián activado ✨',`Bup. ${CFG.el} te extraña`];
-const sync=()=>Math.min(100,40+Math.floor(S.total/4)+S.days*3);
+const ROBOT_LINES=()=>is16()?['Bip bup: ¡FELIZ 16! 🎉','Hoy la sincronía está al 100 %','Fiesta detectada en la casita 💗']:[`Bip bup. Sincronía de pareja: ${sync()} %`,'Protegiendo la casita 💗','Detecto mucho amor en esta casa','Bip. Recordatorio: abrazar al humano','Modo guardián activado ✨',`Bup. ${CFG.el} te extraña un montón`];
+const sync=()=>is16()?100:Math.min(100,40+Math.floor(S.total/4)+S.days*3);
 function drawRobot(x,y,w){const night=nightF(hourNow())>.6;const k=night&&robot.wave<=0?'i_robot_dormido':robot.wave>0?'i_robot_hola':'i_robot';img(k,x,y-(night?0:Math.abs(Math.sin(T*2.2))*w*.08),w,null,{ax:.5,ay:1,rot:robot.wave>0?Math.sin(T*12)*.05:0})}
 function tapRobot(x,y){robot.wave=1.8;tone(880,.07,'square',.05);tone(1320,.09,'square',.05,.08);tone(990,.12,'square',.05,.17);fx.push({k:'spark',x,y:y-30,vx:0,vy:-30,life:.6,max:.6,s:12});toast(pick(ROBOT_LINES()))}
 /* club de poemas */
@@ -242,14 +244,14 @@ const POEM_W={a:['refugio','lugar','sueño','rincón','verso','universo','abrazo
 const SLOTN={a:'Un lugar',b:'Algo dulce',c:'Una sensación',d:'Un deseo'};
 function poemClub(){const T0=pick(POEM_T),ch={};const slots=['a','b','c','d'];let i=0;
  const step=()=>{if(i>=slots.length){finish();return}const s=slots[i],opts=POEM_W[s].slice().sort(()=>Math.random()-.5).slice(0,4);
-  const c=sheet(`<h3>Club de poemas</h3><p>Elige una palabra (${i+1}/4) · <b>${SLOTN[s]}</b></p><div class="poem-prev">${render(true)}</div><div class="opts">${opts.map(w=>`<button class="opt" data-w="${w}">${w}</button>`).join('')}</div><div class="row"><button class="ghost" id="cl">Salir</button></div>`);
+  const c=sheet(`<h3>Club de poemas</h3><p>Elegí una palabra (${i+1}/4) · <b>${SLOTN[s]}</b></p><div class="poem-prev">${render(true)}</div><div class="opts">${opts.map(w=>`<button class="opt" data-w="${w}">${w}</button>`).join('')}</div><div class="row"><button class="ghost" id="cl">Salir</button></div>`);
   c.querySelector('#cl').onclick=closeSheet;c.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ch[s]=b.dataset.w;sfx.chime(i+3);i++;step()})};
  const render=part=>T0.t.map(l=>l.replace(/\{(\w)\}/g,(m,k)=>ch[k]?`<b>${ch[k]}</b>`:(part?'____':''))).join('<br>');
  const finish=()=>{const txt=T0.t.map(l=>l.replace(/\{(\w)\}/g,(m,k)=>ch[k])).join('\n');S.poems=(S.poems||[]);S.poems.unshift({d:today(),txt});S.poems=S.poems.slice(0,12);save();addHearts(4);sfx.win();
-  const c=sheet(`<h3>Tu poema</h3><div class="letter">${txt}\n\n— para ${CFG.el}, de ${CFG.ella} 💌</div><div class="row"><button class="big" id="ot">Escribir otro</button><button class="ghost" id="mp">Mis poemas</button><button class="ghost" id="cl">Cerrar</button></div>`);
+  const c=sheet(`<h3>Tu poema</h3><div class="letter">${txt}\n\n— para ${CFG.el}, de ${CFG.ella} 💌</div><div class="row">${waBtn('Te escribí un poema en nuestra casita ✍️\n\n'+txt,'Mandárselo a '+CFG.el)}<button class="big" id="ot">Escribir otro</button><button class="ghost" id="mp">Mis poemas</button><button class="ghost" id="cl">Cerrar</button></div>`);
   c.querySelector('#ot').onclick=()=>{sfx.tap();poemClub()};c.querySelector('#mp').onclick=()=>{sfx.tap();myPoems()};c.querySelector('#cl').onclick=closeSheet};
  step()}
-function myPoems(){const P=S.poems||[];const c=sheet(`<h3>Mis poemas</h3>${P.length?P.map(p=>`<div class="letter" style="margin-bottom:12px">${p.txt}</div>`).join(''):'<p>Todavía no hay poemas. ¡Escribe el primero!</p>'}<div class="row"><button class="big" id="ot">Escribir uno</button><button class="ghost" id="cl">Cerrar</button></div>`);
+function myPoems(){const P=S.poems||[];const c=sheet(`<h3>Mis poemas</h3>${P.length?P.map(p=>`<div class="letter" style="margin-bottom:12px">${p.txt}</div>`).join(''):'<p>Todavía no hay poemas. ¡Escribí el primero!</p>'}<div class="row"><button class="big" id="ot">Escribir uno</button><button class="ghost" id="cl">Cerrar</button></div>`);
  c.querySelector('#ot').onclick=()=>{sfx.tap();poemClub()};c.querySelector('#cl').onclick=closeSheet}
 
 /* flor del jardín */
@@ -269,12 +271,12 @@ function zoomTo(k){go(zoom,k,false)}
 function roomLayout(k){const r=ROOMS[k].r,w=W-28,s=w/r[2],h=r[3]*s;return{x:14,y:118,w,h,s}}
 const MOMENTS={
  cama:{room:'dormitorio',img:'p_cama',cx:287,b:620,w:380,text:'Shhh… se quedaron dormiditos.'},
- tele:{room:'sala',img:'p_sofa',cx:290,b:965,w:330,text:'Peli, mantita y canchita.'},
- columpio:{room:'jardin',img:'p_columpio',cx:858,b:1250,w:190,text:'Toca para empujar el columpio.'}};
+ tele:{room:'sala',img:'p_sofa',cx:290,b:965,w:330,text:'Peli, mantita y pochoclo.'},
+ columpio:{room:'jardin',img:'p_columpio',cx:858,b:1250,w:190,text:'Tocá para empujar el columpio.'}};
 const ACTS0={
  dormitorio:[['cama','Dormir juntos','p_cama','un ratito'],['soñar','Soñar','i_estrella','3 sueños',1]],
- estudio:[['quiz','¿Cuánto me conoces?','i_regalo','las cajitas',1],['poema','Club de poemas','i_cuaderno','escribe uno',1],['mispoemas','Mis poemas','i_pluma','guardados'],['album','Álbum','v_beso','nuestros momentos'],['memoria','Memoria','v_abrazo','juego',1]],
- sala:[['tele','Ver una peli','p_sofa','con canchita'],['baile','Bailar','p_bailar','juego de ritmo',1]],
+ estudio:[['quiz','¿Cuánto me conocés?','i_regalo','las cajitas',1],['poema','Club de poemas','i_cuaderno','escribe uno',1],['mispoemas','Mis poemas','i_pluma','guardados'],['album','Álbum','v_beso','nuestros momentos'],['memoria','Memoria','v_abrazo','juego',1]],
+ sala:[['tele','Ver una peli','p_sofa','con pochoclo'],['baile','Bailar','p_bailar','juego de ritmo',1]],
  cocina:[['cocina','Cocinar juntos','p_cocinar','juego de recetas',1],['merienda','Torta sorpresa','i_torta','cada día']],
  jardin:[['columpio','Columpio','p_columpio','empujar'],['regar','Regar la flor','i_flor3','1 vez al día'],['cartas','Buzón','i_sobre','cartas'],['carrera','Sueño de dulces','i_fresa','juego',1]]};
 const ACTS=new Proxy(ACTS0,{get:(o,k)=>[...(o[k]||[]),['gatos',room.toy?'Terminar de jugar':'Jugar con los gatitos','i_ovillo',room.toy?'':'ovillo']]});
@@ -289,14 +291,14 @@ const room={
   p.style.top=top+'%';p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sfx.tap();this.act(b.dataset.a)})},
  move(x,y){if(this.toy&&this.toy.drag){const L=this.L;const u=clamp((x-L.x-L.w*.08)/(L.w*.84),.06,.94);this.toy.vu=(u-this.toy.u)*20;this.toy.u=u;this.toy.px=x}},
  up(){if(this.toy&&this.toy.drag){this.toy.drag=false}},
- act(a){if(a==='gatos'){if(this.toy){this.toy=null;cats.forEach(c=>{c.chase=null;c.st='sit';c.t=2});this.panel();return}const here=cats.filter(c=>c.room===this.k);cats.forEach(c=>{if(c.room!==this.k){c.room=this.k;c.u=c.who==='gris'?-.05:1.05;c.st='walk'}});if(here.length<2)toast('¡Vinieron corriendo! 🐾');meow();this.toy={u:.5,vu:0,spin:0,drag:false};toast('Arrastra el ovillo de un lado a otro 🧶');this.panel();return}
+ act(a){if(a==='gatos'){if(this.toy){this.toy=null;cats.forEach(c=>{c.chase=null;c.st='sit';c.t=2});this.panel();return}const here=cats.filter(c=>c.room===this.k);cats.forEach(c=>{if(c.room!==this.k){c.room=this.k;c.u=c.who==='gris'?-.05:1.05;c.st='walk'}});if(here.length<2)toast('¡Vinieron re rápido! 🐾');meow();this.toy={u:.5,vu:0,spin:0,drag:false};toast('Arrastrá el ovillo de un lado a otro 🧶');this.panel();return}
   if(a==='poema'){poemClub();return}if(a==='quiz'){go(quiz);return}if(a==='mispoemas'){myPoems();return}
   if(MOMENTS[a]){this.m=a;this.panel();if(a==='cama')toast('Buenas noches 🌙');return}
   ({'soñar':dreams,album,memoria:memory,baile:()=>go(dance),cocina:()=>go(cook),cartas:letters,carrera:()=>go(runner),
-   regar:()=>{if(S.lastWater===today()){toast('Ya la regaste hoy. Vuelve mañana para verla crecer 🌱');return}S.lastWater=today();S.flower=Math.min(5,S.flower+1);save();
+   regar:()=>{if(S.lastWater===today()){toast('Ya la regaste hoy. Volvé mañana y la ves más grande 🌱');return}S.lastWater=today();S.flower=Math.min(5,S.flower+1);save();
     const[px,py]=this.P(688,1170);for(let i=0;i<26;i++)fx.push({k:'drop',x:px+R(-40,40),y:py-R(0,80),vx:R(-20,20),vy:R(40,140),life:R(.6,1.1),max:1.1});sfx.chime(4);setTimeout(()=>{sfx.win();burst(px,py+40,10);addHearts(3,px,py)},700);
     toast(S.flower>=5?'¡La flor está completa! 🌸':'La flor creció un poquito 🌱')},
-   merienda:()=>{const k='torta-'+today();if(S.read[k]){toast('La torta de hoy ya se la comieron 😋 Mañana hay otra');return}S.read[k]=1;save();const L=this.L;fx.push({k:'cake',x:L.x+L.w/2,y:L.y+L.h*.55,life:2.4,max:2.4});sfx.win();setTimeout(()=>{burst(L.x+L.w/2,L.y+L.h*.5,16);addHearts(5,L.x+L.w/2,L.y+L.h*.4)},500);toast(pick(['Torta de fresa para los dos 🍓','Torta de chocolate, la mitad cada uno 🍫','Hoy tocó torta con velitas: pide un deseo 🎂']))}
+   merienda:()=>{const k='torta-'+today();if(S.read[k]){toast('La torta de hoy ya se la comieron 😋 Mañana hay otra');return}S.read[k]=1;save();const L=this.L;fx.push({k:'cake',x:L.x+L.w/2,y:L.y+L.h*.55,life:2.4,max:2.4});sfx.win();setTimeout(()=>{burst(L.x+L.w/2,L.y+L.h*.5,16);addHearts(5,L.x+L.w/2,L.y+L.h*.4)},500);toast(pick(['Torta de fresa para los dos 🍓','Torta de chocolate, la mitad cada uno 🍫','Hoy tocó torta con velitas: pedí un deseo 🎂']))}
   })[a]()},
  P(ix,iy){const r=ROOMS[this.k].r,L=this.L;return[L.x+(ix-r[0])*L.s,L.y+(iy-r[1])*L.s]},
  push(){this.sv+=.9*(Math.sign(Math.sin(this.swing))||1)*-1;this.amp=Math.min(.5,(this.amp||.15)+.08);sfx.whoosh();const[px,py]=this.P(858,1100);burst(px,py,5);if(Math.random()<.5)addHearts(1,px,py-60)},
@@ -340,58 +342,87 @@ const HOT={
  dormitorio:[[295,470,45,function(x,y){burst(x,y,8);sfx.pop();toast('El conejito también los quiere 🐰')}],[287,540,110,function(){this.act('cama')}],[410,385,50,function(x,y){burst(x,y,5,'spark');sfx.chime(7)}]],
  estudio:[[720,440,90,function(){album()}],[880,400,70,function(x,y){toast('Fotos de nosotros 📸');burst(x,y,6,'spark');sfx.chime(5)}],[965,420,40,function(x,y){sfx.tap();burst(x,y,4,'spark')}]],
  sala:[[521,845,60,function(){this.act('tele')}],[290,890,110,function(){this.act('tele')}]],
- cocina:[[680,840,60,function(){toast(pick(['Nota en el refri: “cómprame helado” 🍦','Nota en el refri: “te quiero” ❤️','Nota en el refri: “hoy cocinas tú” 😌']))}],[802,815,40,function(x,y){for(let i=0;i<8;i++)fx.push({k:'steam',x:x+R(-10,10),y,vx:R(-10,10),vy:-60,life:1.5,max:1.5,s:10});sfx.whoosh()}],[790,880,60,function(){this.act('cocina')}]],
+ cocina:[[680,840,60,function(){toast(pick(['Nota en la heladera: “cómprame helado” 🍦','Nota en la heladera: “te quiero” ❤️','Nota en la heladera: “hoy cocinás vos” 😌']))}],[802,815,40,function(x,y){for(let i=0;i<8;i++)fx.push({k:'steam',x:x+R(-10,10),y,vx:R(-10,10),vy:-60,life:1.5,max:1.5,s:10});sfx.whoosh()}],[790,880,60,function(){this.act('cocina')}]],
  jardin:[[300,1110,60,function(){letters()}],[858,1130,90,function(){this.act('columpio')}],[688,1215,55,function(){this.act('regar')}],[560,1070,50,function(){if(S.lastGift!==today())house.down.call({...house,hx:0,hy:0,hs:1,P:(a,b)=>[a,b]},560,1060)}]]};
 function rrect(x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)}
 
 /* ===== cartas ===== */
 const LETTERS=[
- {id:'hola',t:'Bienvenida a nuestra casita',need:0,txt:`Hola, ${CFG.ella}:\n\nTe hice esta casita para que tengamos un lugar solo nuestro, para los ratos en que no estamos juntos. Aquí vivimos los dos: cocinamos, bailamos, nos quedamos dormidos y hasta soñamos juntos.\n\nCada día que entres hay un regalito esperándote, y la flor del jardín crece si la riegas. Cuídala por los dos.\n\nTe quiero,\n${CFG.el}`},
- {id:'extranas',t:'Ábrela cuando me extrañes',need:0,txt:`Si estás leyendo esto es porque me extrañas, y te cuento un secreto: yo también, más de lo que digo.\n\nCierra los ojos un ratito e imagina que estamos en el sofá de la sala, con la mantita y la canchita. Ya falta menos para la próxima vez.\n\n${CFG.el}`},
- {id:'triste',t:'Ábrela cuando estés triste',need:0,txt:`Oye, mírame.\n\nNo tienes que estar bien todo el tiempo. Si hoy pesa, déjalo pesar un rato y después escríbeme, aunque sea solo un “hola”.\n\nEres más fuerte de lo que crees, y no estás sola: me tienes a mí.\n\n${CFG.el}`},
- {id:'dormir',t:'Ábrela cuando no puedas dormir',need:0,txt:`¿No puedes dormir?\n\nVe al dormitorio de la casita, acuéstanos juntos y entra a un sueño. El de las estrellas es el más tranquilo.\n\nY si aún así sigues despierta, piensa en algo bonito que hayamos hecho juntos. Yo hago lo mismo.\n\nBuenas noches, preciosa.\n${CFG.el}`},
- {id:'grande',t:'La carta grande',need:150,txt:`Llegaste a 150 corazones. Eso quiere decir que volviste a la casita muchas veces, y eso ya me hace feliz.\n\nGracias por quererme como me quieres, por tu paciencia, por reírte de mis chistes malos y por hacer que los días normales se sientan especiales.\n\nNo sé hacer muchas cosas perfectas, pero sé que quiero seguir eligiéndote todos los días.\n\nTuyo,\n${CFG.el}`}];
-const NOTES=['Hoy pensé en ti apenas me desperté.','Tu risa es mi sonido favorito.','Me gustas incluso cuando te enojas un poquito.','Gracias por existir en mi vida.','Eres mi lugar favorito.','Ojalá hoy te pase algo bonito. Si no, aquí estoy yo.','Te debo un abrazo largo. Y otro. Y otro más.','Me encanta cómo me miras.','Contigo hasta lo aburrido es divertido.','Eres la mejor parte de mis días.','Si pudiera, hoy te cocinaría tu comida favorita.','Te quiero más que ayer y menos que mañana.','No te olvides de tomar agua, que te quiero sana.','Eres mi persona.'];
+ {id:'hola',t:'Bienvenida a nuestra casita',need:0,txt:`Hola, mi niña:\n\nTe armé esta casita para que tengamos un lugar solo nuestro, para cuando no estamos juntos. Acá vivimos los dos con Panda y Percha: cocinamos, bailamos, nos quedamos dormidos y hasta soñamos juntos.\n\nTodos los días te espera un regalito, y la flor del jardín crece si la regás. Cuidala por los dos.\n\nTe quiero,\n${CFG.el}`},
+ {id:'extranas',t:'Abrila cuando me extrañes',need:0,txt:`Si estás leyendo esto es porque me extrañás. Te cuento un secreto: yo también, más de lo que te digo.\n\nCerrá los ojos un ratito e imaginate que estamos en el sofá de la sala, con la mantita y el pochoclo. Ya falta menos.\n\n${CFG.el}`},
+ {id:'triste',t:'Abrila cuando estés triste',need:0,txt:`Ey, mirame.\n\nNo tenés que estar bien todo el tiempo. Si hoy pesa, dejá que pese un rato y después escribime, aunque sea un “hola”.\n\nSos más fuerte de lo que pensás, y no estás sola: me tenés a mí.\n\n${CFG.el}`},
+ {id:'dormir',t:'Abrila cuando no puedas dormir',need:0,txt:`¿No podés dormir?\n\nAndá al dormitorio de la casita, acostanos juntos y entrá a un sueño. El de las estrellas es el más tranqui.\n\nY si igual seguís despierta, pensá en algo lindo que hayamos vivido. Yo hago lo mismo.\n\nBuenas noches, Coco.\n${CFG.el}`},
+ {id:'grande',t:'La carta grande',need:150,txt:`Llegaste a 150 corazones. O sea que volviste a la casita un montón de veces, y eso ya me pone feliz.\n\nGracias por quererme como me querés, por tu paciencia, por reírte de mis chistes malos y por hacer que los días normales se sientan especiales.\n\nNo sé hacer muchas cosas perfectas, pero sé que quiero seguir eligiéndote todos los días.\n\nTuyo,\n${CFG.el}`}];
+
+const NOTES=['Hoy pensé en vos apenas me desperté.','Tu risa es mi sonido favorito.','Me gustás hasta cuando te enojás un poquito.','Gracias por existir en mi vida.','Sos mi lugar favorito.','Ojalá hoy te pase algo lindo. Y si no, acá estoy yo.','Te debo un abrazo largo. Y otro. Y otro más.','Me encanta cómo me mirás.','Con vos hasta lo aburrido está bueno.','Sos la mejor parte de mis días.','Si pudiera, hoy te cocinaba tu comida favorita.','Te quiero más que ayer y menos que mañana.','No te olvides de tomar agua, que te quiero sana.','Sos mi persona.','Panda y Percha te mandan saludos (y yo también).','Falta menos para esa cita pendiente 👀','Cada 16 es nuestro, pero vos sos mía todos los días.','Honeybee sonando en mi cabeza otra vez 🐝'];
 const noteToday=()=>{const d=new Date();return NOTES[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%NOTES.length]};
-const unread=()=>!S.read['nota-'+today()]||LETTERS.some(l=>S.total>=l.need&&!(l.lock&&l.lock())&&!S.read[l.id]);
-function letters(){const c=sheet(`<h3>Buzón</h3><p>Cartas para ti. Hay una notita nueva cada día.</p><div class="list">
+const unread=()=>!S.read['nota-'+today()]||(S.c16||[]).some(c=>!S.read[c.id])||LETTERS.some(l=>S.total>=l.need&&!(l.lock&&l.lock())&&!S.read[l.id]);
+function letters(){const c=sheet(`<h3>Buzón</h3><p>Cartas para vos. Todos los días hay una notita nueva.</p><div class="list">
  <button class="li" data-l="nota"><img src="a/i_corazon.webp" alt=""><span>Notita de hoy<small>${S.read['nota-'+today()]?'leída':'¡nueva!'}</small></span></button>
- ${LETTERS.map(l=>{const lock=S.total<l.need||(l.lock&&l.lock());return`<button class="li${lock?' lock':''}" data-l="${l.id}"><img src="a/i_sobre.webp" alt=""><span>${l.t}<small>${lock?(l.lockTxt||`se abre con ${l.need} ♥ (llevas ${S.total})`):S.read[l.id]?'leída':'sin abrir'}</small></span></button>`}).join('')}
+ ${(S.c16||[]).map(c=>`<button class="li" data-l="${c.id}"><img src="a/i_rosa.webp" alt=""><span>${c.t}<small>${S.read[c.id]?'leída':'¡nueva! 💗'}</small></span></button>`).join('')}
+ ${is16()?'':`<div class="li lock"><img src="a/i_rosa.webp" alt=""><span>Próxima carta del 16<small>${days16()===1?'mañana':'en '+days16()+' días'}</small></span></div>`}
+ ${LETTERS.map(l=>{const lock=S.total<l.need||(l.lock&&l.lock());return`<button class="li${lock?' lock':''}" data-l="${l.id}"><img src="a/i_sobre.webp" alt=""><span>${l.t}<small>${lock?(l.lockTxt||`se abre con ${l.need} ♥ (llevás ${S.total})`):S.read[l.id]?'leída':'sin abrir'}</small></span></button>`}).join('')}
  </div><div class="row"><button class="ghost" id="cl">Cerrar</button></div>`);
  c.querySelector('#cl').onclick=closeSheet;
  c.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const id=b.dataset.l;sfx.tap();
   if(id==='nota'){S.read['nota-'+today()]=1;save();openLetter('Notita de hoy',noteToday()+`\n\n— ${CFG.el}`);return}
-  const l=LETTERS.find(x=>x.id===id);if(l.lock&&l.lock()){toast('Acierta todo en “¿Cuánto me conoces?” para abrirla 🎁');return}if(S.total<l.need){toast(`Te faltan ${l.need-S.total} ♥ para abrirla`);return}if(!S.read[id]){S.read[id]=1;save();addHearts(2)}openLetter(l.t,l.txt)})}
-function openLetter(t,txt){const c=sheet(`<h3>${t}</h3><div class="letter">${txt.replace(/</g,'&lt;')}</div><div class="row"><button class="big" id="bk">Volver al buzón</button></div>`);sfx.chime(9);c.querySelector('#bk').onclick=()=>{sfx.tap();letters()}}
+  const m16=(S.c16||[]).find(x=>x.id===id);if(m16){if(!S.read[id]){S.read[id]=1;save();addHearts(5)}openLetter(m16.t,m16.txt);return}
+  const l=LETTERS.find(x=>x.id===id);if(l.lock&&l.lock()){toast('Acertá todo en “¿Cuánto me conocés?” para abrirla 🎁');return}if(S.total<l.need){toast(`Te faltan ${l.need-S.total} ♥ para abrirla`);return}if(!S.read[id]){S.read[id]=1;save();addHearts(2)}openLetter(l.t,l.txt)})}
+function openLetter(t,txt){const c=sheet(`<h3>${t}</h3><div class="letter">${txt.replace(/</g,'&lt;')}</div><div class="row">${waBtn(`Leí “${t}” en nuestra casita 💌 `)}<button class="ghost" id="bk">Volver al buzón</button></div>`);sfx.chime(9);c.querySelector('#bk').onclick=()=>{sfx.tap();letters()}}
+
+/* ===== WhatsApp ===== */
+CFG.wa='';// número de Axel con código de país, sin + (vacío = elige el chat)
+const waLink=t=>`https://wa.me/${CFG.wa}?text=${encodeURIComponent(t)}`;
+const waBtn=(t,label='Contestarle a '+CFG.el)=>`<a class="wa" href="${waLink(t)}" target="_blank" rel="noopener">💬 ${label}</a>`;
 
 /* ===== álbum ===== */
 const ALBUM=[['v_juntos','De la manito, siempre'],['p_cocinar','Uno revuelve, la otra prueba'],['v_beso','Un besito en la mejilla'],['p_columpio','En el columpio del jardín'],['v_abrazo','El abrazo de cinco minutos'],['p_sofa','Noche de peli'],['v_enojo','Peleas que duran poquito'],['p_bailar','Bailando lento'],['v_saltar','¡Celebrando!'],['p_volar','Volando en sueños'],['v_dormir','Dormidos en cualquier lado'],['p_cama','Buenas noches']];
-function album(){const c=sheet(`<h3>Nuestro álbum</h3><p>Desliza para ver las fotos.</p><div class="album" id="alb">${ALBUM.map(([k,t])=>`<figure><img src="a/${k}.webp" alt="${t}"><figcaption>${t}</figcaption></figure>`).join('')}</div><div class="row"><button class="ghost" id="pv">‹</button><button class="big" id="cl">Cerrar</button><button class="ghost" id="nx">›</button></div>`);
+function album(){const c=sheet(`<h3>Nuestro álbum</h3><p>Deslizá para ver las fotos.</p><div class="album" id="alb">${ALBUM.map(([k,t])=>`<figure><img src="a/${k}.webp" alt="${t}"><figcaption>${t}</figcaption></figure>`).join('')}</div><div class="row"><button class="ghost" id="pv">‹</button><button class="big" id="cl">Cerrar</button><button class="ghost" id="nx">›</button></div>`);
  const al=c.querySelector('#alb');c.querySelector('#cl').onclick=closeSheet;c.querySelector('#pv').onclick=()=>al.scrollBy({left:-al.clientWidth,behavior:'smooth'});c.querySelector('#nx').onclick=()=>al.scrollBy({left:al.clientWidth,behavior:'smooth'})}
 
 /* ===== memoria ===== */
 function memory(){const pool=ALBUM.map(a=>a[0]).sort(()=>Math.random()-.5).slice(0,8);const deck=[...pool,...pool].sort(()=>Math.random()-.5);let open=[],found=0,moves=0,lock=false;
- const c=sheet(`<h3>Memoria</h3><p id="mi">Encuentra las 8 parejas. Intentos: 0</p><div class="mem">${deck.map((k,i)=>`<button class="mc" data-i="${i}" aria-label="Carta"><img src="a/${k}.webp" alt=""></button>`).join('')}</div><div class="row"><button class="ghost" id="cl">Salir</button></div>`);
+ const c=sheet(`<h3>Memoria</h3><p id="mi">Encontrá las 8 parejas. Intentos: 0</p><div class="mem">${deck.map((k,i)=>`<button class="mc" data-i="${i}" aria-label="Carta"><img src="a/${k}.webp" alt=""></button>`).join('')}</div><div class="row"><button class="ghost" id="cl">Salir</button></div>`);
  c.querySelector('#cl').onclick=closeSheet;
  c.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('up'))return;b.classList.add('up');sfx.pop();open.push(b);if(open.length<2)return;moves++;const[a,z]=open;lock=true;
   if(deck[a.dataset.i]===deck[z.dataset.i]){a.classList.add('ok');z.classList.add('ok');found++;open=[];lock=false;sfx.chime(found+3);
    if(found===8){const rew=Math.max(5,24-moves);setTimeout(()=>result('memoria','¡Todas encontradas!',moves,`${moves} intentos`,rew,true),500)}}
   else setTimeout(()=>{a.classList.remove('up');z.classList.remove('up');open=[];lock=false},850);
-  c.querySelector('#mi').textContent=`Encuentra las 8 parejas. Intentos: ${moves}`})}
+  c.querySelector('#mi').textContent=`Encontrá las 8 parejas. Intentos: ${moves}`})}
+
+/* ===== cada 16 ===== */
+const is16=()=>new Date().getDate()===16;
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function days16(){const d=new Date(),t=new Date(d.getFullYear(),d.getMonth()+(d.getDate()>16?1:0),16);return Math.round((t-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)}
+const C16=[
+ `Feliz 16, mi niña.\n\nOtro mes más eligiéndonos. Puede parecer poco, pero para mí es un montón: cada mes con vos es un mes en el que fui más feliz.\n\nGracias por seguir acá.\n${CFG.el}`,
+ `¡Feliz 16, Coco!\n\nHoy toca festejar, aunque sea a la distancia. Poné Honeybee, cerrá los ojos y hacé de cuenta que estoy al lado tuyo. Yo hago lo mismo.\n\nTe quiero.\n${CFG.el}`,
+ `Un 16 más.\n\nMe acuerdo de cuando todo empezó en TikTok y no me imaginaba que ibas a ser tan importante. Hoy no me imagino mis días sin vos.\n\nFeliz mes, mi niña.\n${CFG.el}`,
+ `Feliz 16 🎉\n\nPanda y Percha también festejan (bueno, en realidad duermen, pero con amor).\n\nCada mes que pasa falta menos para esa cita pendiente. Y te juro que la voy a cumplir.\n${CFG.el}`,
+ `Hoy es 16 y quiero decirte algo simple:\n\nGracias. Por tu paciencia, por tus mensajes, por tus enojos que duran poquito y por quererme como me querés.\n\nFeliz mes.\n${CFG.el}`,
+ `Feliz 16, Sofi.\n\nSi esto fuera un juego, vos serías el premio más difícil de conseguir y el que más vale la pena. Y yo ya lo tengo.\n\nTe quiero mucho.\n${CFG.el}`];
+function carta16(){const d=new Date(),k=d.getFullYear()*12+d.getMonth();return{id:'m16-'+k,t:`Carta del 16 de ${MESES[d.getMonth()]}`,txt:C16[k%C16.length]}}
+function check16(){if(!is16())return;const c=carta16();S.c16=S.c16||[];if(!S.c16.some(x=>x.id===c.id)){S.c16.unshift(c);save()}}
+check16();
+function draw16(top,bot){if(!is16())return;// guirnalda y corazones
+ g.strokeStyle='#c25a66';g.lineWidth=3;g.beginPath();g.moveTo(0,top+20);g.quadraticCurveTo(W/2,top+90,W,top+20);g.stroke();
+ for(let i=1;i<12;i++){const t=i/12,x=t*W,y=top+20+4*70*t*(1-t);g.fillStyle=['#e56f7c','#f2c14e','#f29aa0','#8fc6ee'][i%4];g.beginPath();g.moveTo(x-16,y);g.lineTo(x+16,y);g.lineTo(x,y+30);g.fill()}
+ if(Math.random()<.15)fx.push({k:'heart',x:R(0,W),y:top-10,vx:R(-20,20),vy:R(40,90),life:3,max:3,s:R(6,12),c:pick(['#e56f7c','#f29aa0','#f7c1b6'])})}
 
 /* ===== menús ===== */
-const GAMES=[['nubes','Sueño entre nubes','p_volar','Vuela juntando corazones',()=>go(flappy)],['estrellas','Sueño de estrellas','i_estrella','Une las constelaciones',()=>go(stars)],['dulces','Sueño de dulces','i_dona','Coman dulces, salten y agáchense',()=>go(runner)],
- ['cocina','Cocinar juntos','p_cocinar','Arma las recetas a tiempo',()=>go(cook)],['baile','Bailar','p_bailar','Toca al ritmo de la música',()=>go(dance)],['memoria','Memoria','v_abrazo','Encuentra las parejas',memory],['quiz','¿Cuánto me conoces?','i_regalo','Las cajitas de Axel',()=>go(quiz)]];
+const GAMES=[['nubes','Sueño entre nubes','p_volar','Vuela juntando corazones',()=>go(flappy)],['estrellas','Sueño de estrellas','i_estrella','Uní las constelaciones',()=>go(stars)],['dulces','Sueño de dulces','i_dona','Coman dulces, salten y agáchense',()=>go(runner)],
+ ['cocina','Cocinar juntos','p_cocinar','Arma las recetas a tiempo',()=>go(cook)],['baile','Bailar','p_bailar','Tocá al ritmo de la música',()=>go(dance)],['memoria','Memoria','v_abrazo','Encontrá las parejas',memory],['quiz','¿Cuánto me conocés?','i_regalo','Las cajitas de Axel',()=>go(quiz)]];
 function gamesMenu(){const c=sheet(`<h3>Juegos</h3><p>Cada juego te da corazones ♥</p><div class="list">${GAMES.map(([id,n,ic,d])=>`<button class="li" data-g="${id}"><img src="a/${ic}.webp" alt=""><span>${n}<small>${d}${S.best[id]!=null?' · récord '+S.best[id]:''}</small></span></button>`).join('')}</div><div class="row"><button class="ghost" id="cl">Cerrar</button></div>`);
  c.querySelector('#cl').onclick=closeSheet;c.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{sfx.tap();closeSheet();GAMES.find(x=>x[0]===b.dataset.g)[4]()})}
-function dreams(){const c=sheet(`<h3>¿Qué soñamos hoy?</h3><p>Elige un sueño para entrar juntos.</p><div class="list">${GAMES.slice(0,3).map(([id,n,ic,d])=>`<button class="li" data-g="${id}"><img src="a/${ic}.webp" alt=""><span>${n}<small>${d}${S.best[id]!=null?' · récord '+S.best[id]:''}</small></span></button>`).join('')}</div><div class="row"><button class="ghost" id="cl">Seguir durmiendo</button></div>`);
+function dreams(){const c=sheet(`<h3>¿Qué soñamos hoy?</h3><p>Elegí un sueño y entramos juntos.</p><div class="list">${GAMES.slice(0,3).map(([id,n,ic,d])=>`<button class="li" data-g="${id}"><img src="a/${ic}.webp" alt=""><span>${n}<small>${d}${S.best[id]!=null?' · récord '+S.best[id]:''}</small></span></button>`).join('')}</div><div class="row"><button class="ghost" id="cl">Seguir durmiendo</button></div>`);
  c.querySelector('#cl').onclick=closeSheet;c.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{sfx.tap();closeSheet();GAMES.find(x=>x[0]===b.dataset.g)[4]()})}
 let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 function menu(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  const c=sheet(`<h3>Menú</h3>
- ${standalone?'<p>Ya la tienes instalada en tu celular ✨</p>':`<p><b>Instálala como app:</b> ${ios?'en Safari toca el botón Compartir (el cuadrado con flecha) y luego “Agregar a inicio”.':deferredInstall?'toca el botón de abajo.':'en Chrome abre el menú ⋮ y toca “Instalar app” o “Agregar a pantalla principal”.'}</p>${deferredInstall?'<div class="row"><button class="big" id="inst">Instalar en mi celular</button></div>':''}`}
+ ${standalone?'<p>Ya la tenés instalada en tu celu ✨</p>':`<p><b>Instalala como app:</b> ${ios?'en Safari tocá el botón Compartir (el cuadrado con flecha) y luego “Agregar a inicio”.':deferredInstall?'tocá el botón de abajo.':'en Chrome abrí el menú ⋮ y tocá “Instalar app” o “Agregar a pantalla principal”.'}</p>${deferredInstall?'<div class="row"><button class="big" id="inst">Instalar en mi celular</button></div>':''}`}
  <p style="margin-top:14px"><b>Cielo de la casita</b></p><div class="row" style="margin-top:0">${[['auto','Hora real'],['dia','Día'],['tarde','Atardecer'],['noche','Noche']].map(([k,n])=>`<button class="li" style="padding:8px 12px;${S.sky===k?'background:#e7b766':''}" data-s="${k}">${n}</button>`).join('')}</div>
- <p style="margin-top:14px">Sincronía de pareja: <b>${sync()} %</b> 🤖<br>Llevas <b>${S.total} ♥</b> en total y ${S.days} ${S.days===1?'día':'días'} visitando la casita.</p>
+ <p style="margin-top:14px">Sincronía de pareja: <b>${sync()} %</b> 🤖<br>Llevás <b>${S.total} ♥</b> en total y ${S.days} ${S.days===1?'día':'días'} visitando la casita.</p>
+ <div class="row" style="margin-top:4px">${waBtn('Estoy en nuestra casita y me acordé de vos 💗','Mandarle un mensaje a '+CFG.el)}</div>
  <p style="font-size:13px;color:#9a7f87">Hecho con amor por ${CFG.el} para ${CFG.ella}.</p>
  <div class="row"><button class="big" id="cl">Listo</button></div>`);
  c.querySelector('#cl').onclick=closeSheet;const ib=c.querySelector('#inst');if(ib)ib.onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;closeSheet()};
@@ -399,7 +430,7 @@ function menu(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalo
 
 /* ===== resultado ===== */
 function result(id,title,score,label,reward,lowerBetter=false){const prev=S.best[id];const rec=prev==null||(lowerBetter?score<prev:score>prev);if(rec){S.best[id]=score;save()}addHearts(reward);sfx.win();
- const c=sheet(`<h3 style="text-align:center">${title}</h3><div class="res-score">${label}</div><p style="text-align:center">${rec&&prev!=null?'¡Nuevo récord! 🎉<br>':''}Ganaste <b>${reward} ♥</b></p><div class="row"><button class="big" id="ag">Otra vez</button><button class="ghost" id="bk">Volver a la casa</button></div>`);
+ const c=sheet(`<h3 style="text-align:center">${title}</h3><div class="res-score">${label}</div><p style="text-align:center">${rec&&prev!=null?'¡Nuevo récord! 🎉<br>':''}Ganaste <b>${reward} ♥</b></p><div class="row"><button class="big" id="ag">Otra vez</button>${waBtn(`${title} — hice ${label} en ${(GAMES.find(x=>x[0]===id)||[0,'un juego'])[1]} 😎 ¿Me superás?`,'Contarle a '+CFG.el)}<button class="ghost" id="bk">Volver a la casa</button></div>`);
  $('#sheet').dataset.lock=1;c.querySelector('#ag').onclick=()=>{delete $('#sheet').dataset.lock;closeSheet();GAMES.find(x=>x[0]===id)[4]()};c.querySelector('#bk').onclick=()=>{delete $('#sheet').dataset.lock;closeSheet();if(scene!==house&&scene!==room)go(house)}}
 
 /* ===== utilidades de juego ===== */
@@ -422,18 +453,18 @@ const flappy={enter(){gameEnter();Object.assign(this,{y:H*.45,vy:0,time:40,lives
   const rot=clamp(this.vy/1400,-.35,.4);if(!(this.inv>0&&Math.floor(T*14)%2))img('p_volar',200,this.y,240,null,{rot});
   if(!calm&&Math.random()<.3)fx.push({k:'spark',x:150,y:this.y+R(-20,30),vx:-160,vy:R(-20,20),life:.5,max:.5,s:R(3,6),c:'#fff2c8'});
   g.restore();gameHud([`♥ ${this.score}`,`⏱ ${Math.max(0,Math.ceil(this.time))}`,'❤'.repeat(Math.max(0,this.lives))]);
-  if(this.ready){bigText('Sueño entre nubes',H*.3);bigText('Toca para volar juntos',H*.3+56,28);bigText('Junta ♥ y ⭐, esquiva las tormentas',H*.3+96,24,'#ffe7c4')}},
+  if(this.ready){bigText('Sueño entre nubes',H*.3);bigText('Tocá para volar juntos',H*.3+56,28);bigText('Juntá ♥ y ⭐, esquivá las tormentas',H*.3+96,24,'#ffe7c4')}},
  down(){audio();if(this.over)return;this.ready=false;this.vy=-560;sfx.whoosh()}};
 
 /* ===== Sueño 2: estrellas ===== */
 function heartPts(n){const p=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2+Math.PI;const x=16*Math.pow(Math.sin(t),3),y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);p.push([.5+x/36,.45-y/36])}p.push(p[0]);return p}
 function lemn(n){const p=[];for(let i=0;i<=n;i++){const t=i/n*Math.PI*2,d=1+Math.sin(t)**2;p.push([.5+.46*Math.cos(t)/d,.5+.46*Math.sin(t)*Math.cos(t)/d])}return p}
 const SHAPES=[
- {n:'Estrella fugaz',m:'Pide un deseo… yo ya pedí el mío: tú.',p:(()=>{const p=[];for(let i=0;i<=5;i++){const a=-Math.PI/2+i*4*Math.PI/5;p.push([.5+.45*Math.cos(a),.52+.45*Math.sin(a)])}return p})()},
+ {n:'Estrella fugaz',m:'Pedí un deseo… yo ya pedí el mío: vos.',p:(()=>{const p=[];for(let i=0;i<=5;i++){const a=-Math.PI/2+i*4*Math.PI/5;p.push([.5+.45*Math.cos(a),.52+.45*Math.sin(a)])}return p})()},
  {n:'Corazón',m:'Mi corazón es tuyo.',p:heartPts(12)},
  {n:'Nuestra casita',m:'Algún día, una de verdad.',p:[[.15,.95],[.15,.45],[.5,.1],[.85,.45],[.85,.95],[.15,.95],[.4,.95,1],[.4,.68],[.6,.68],[.6,.95]]},
  {n:`${CFG.el[0]} + ${CFG.ella[0]}`,m:`${CFG.el} y ${CFG.ella}, escrito en el cielo.`,p:[[.02,.95],[.2,.1],[.38,.95],[.1,.62,1],[.3,.62],[.95,.22,1],[.8,.1],[.6,.2],[.62,.45],[.9,.58],[.93,.85],[.75,.97],[.55,.88]]},
- {n:'Infinito',m:'Para siempre, ¿sí?',p:lemn(14)}];
+ {n:'Infinito',m:'Para siempre, ¿dale?',p:lemn(14)}];
 const stars={enter(){gameEnter();this.i=0;this.k=0;this.done=0;this.t0=now();this.msg=0;this.wrong=0;this.setup()},
  setup(){const s=SHAPES[this.i],bx=90,by=H*.2,bw=540,bh=Math.min(540,H*.5);this.pts=s.p.map(([x,y,j])=>({x:bx+x*bw,y:by+y*bh,j,on:false}));
   // puntos repetidos (cierre) se fusionan con el primero
@@ -447,7 +478,7 @@ const stars={enter(){gameEnter();this.i=0;this.k=0;this.done=0;this.t0=now();thi
   if(this.k<P.length){const nx=P[this.k],tgt=nx.same>=0?P[nx.same]:nx;const rr=30+Math.sin(T*5)*6;g.strokeStyle=this.wrong>0?'#ff8a8a':'rgba(255,240,200,.9)';g.lineWidth=3;g.beginPath();g.arc(tgt.x,tgt.y,rr,0,7);g.stroke();g.fillStyle='#ffeaa8';g.font='900 20px Nunito';g.textAlign='center';g.fillText(this.k+1,tgt.x,tgt.y-rr-8)}
   gameHud([`✦ ${this.i+1}/${SHAPES.length}`,`⏱ ${Math.round(now()-this.t0)} s`]);
   bigText(s.n,H*.2-36,36,'#ffeaa8');if(this.msg>0||this.fin){g.globalAlpha=clamp(this.msg>0?Math.min(1,(2.6-this.msg)*3):1,0,1);bigText(s.m,H*.2+Math.min(540,H*.5)+80,30,'#fff');g.globalAlpha=1}
-  else bigText('Une las estrellas en orden',H*.2+Math.min(540,H*.5)+80,24,'#d9d6ff')},
+  else bigText('Uní las estrellas en orden',H*.2+Math.min(540,H*.5)+80,24,'#d9d6ff')},
  down(x,y){audio();if(this.msg>0||this.k>=this.pts.length)return;const nx=this.pts[this.k],t=nx.same>=0?this.pts[nx.same]:nx;
   if(Math.hypot(x-t.x,y-t.y)<60){this.k++;sfx.chime(this.k);fx.push({k:'spark',x:t.x,y:t.y,vx:0,vy:0,life:.5,max:.5,s:18});
    if(this.k>=this.pts.length){this.msg=2.6;sfx.win();for(const p of this.pts)fx.push({k:'spark',x:p.x,y:p.y,vx:R(-40,40),vy:R(-60,-10),life:1.2,max:1.2,s:10});addHearts(6)}}
@@ -498,19 +529,19 @@ const runner={enter(){gameEnter();Object.assign(this,{scroll:0,speed:380,time:50
 addEventListener('keydown',e=>{if(scene!==runner)return;if(e.key==='ArrowUp'||e.key===' '){runner.down(100,H)}if(e.key==='ArrowDown'){runner.duckHold=true;runner.duck(true)}});
 addEventListener('keyup',e=>{if(scene===runner&&e.key==='ArrowDown'){runner.duckHold=false;runner.duckT=.15}});
 
-/* ===== ¿Cuánto me conoces? — Las cajitas de Axel ===== */
+/* ===== ¿Cuánto me conocés? — Las cajitas de Axel ===== */
 const QUIZ=[
- {q:'¿Dónde nos conocimos?',ok:'TikTok',no:{'WhatsApp':'Casi… pero ahí llegamos después 📱','Roblox':'Ahí fue nuestra primera cita, no donde nos conocimos 🎮','En la heladería de Cocardo':'Qué romántico sería… pero no 🍦'},yes:'Gracias, algoritmo, por mandarte a mi For You 💘'},
+ {q:'¿Dónde nos conocimos?',ok:'TikTok',no:{'WhatsApp':'Casi… pero ahí llegamos después 📱','Roblox':'Ahí fue donde jugamos, no donde nos conocimos 🎮','En la heladería de Cocardo':'Qué romántico sería… pero no 🍦'},yes:'Gracias, algoritmo, por mandarte a mi For You 💘'},
  {q:'¿Cuál fue nuestra primera cita?',ok:'Pendiente: cita en 2 años',no:{'En Roblox':'Tentador… pero no cuenta como cita oficial 😌','En tus sueños':'Bueno, ahí sí nos vemos todas las noches 💤','Tengo hambre':'Eso no es una cita, eso es un estado de ánimo 🍔'},yes:'La estoy esperando con muchas ganas ⏳💗'},
- {q:'¿Cuándo celebramos aniversario?',ok:'El 16 de todos los meses',no:{'No lo sé':'¿¿Cómo que no sabes?? 😤','Mañana':'Mañana es solo mañana, no te hagas 🙄','El 14 de febrero, obvio':'Ese es de todo el mundo. El nuestro es más seguido 😏'},yes:'Cada 16 es nuestro día 🎉'},
+ {q:'¿Cuándo celebramos aniversario?',ok:'El 16 de todos los meses',no:{'No lo sé':'¿¿Cómo que no sabés?? 😤','Mañana':'Mañana es mañana, no te hagas la boluda 🙄','El 14 de febrero, obvio':'Ese es de todo el mundo. El nuestro viene más seguido 😏'},yes:'Cada 16 es nuestro día 🎉'},
  {q:'¿Cuál es nuestra canción?',ok:'Honeybee',no:{'Cosas Bonitas':'Bonita, sí… pero no es LA canción 🎶','Verte de cerca':'Me gusta, pero no es la nuestra 🎧','La del comercial de gaseosa':'Esa se te pega, pero no 😂'},yes:'🐝 Honeybee, siempre'},
  {q:'¿Qué apodo te digo de cariño?',ok:'Mi niña / Coco',no:{'Soficita':'Esa también, pero no es LA principal 😌','Boludita':'Solo cuando te lo ganas 😂','Señora Cisneros':'Todavía no… todavía 💍👀'},yes:'Mi niña, mi Coco 💗'},
- {q:'¿Cuál es mi comida favorita?',ok:'Arroz con mariscos',no:{'Ceviche':'Rico, pero no es el número uno 🐟','Tallarines':'Casi, casi 🍝','Lo que tú cocines':'Aww… pero no, es otra 😅'},yes:'Me conoces por el estómago 🦐🍚'},
+ {q:'¿Cuál es mi comida favorita?',ok:'Arroz con mariscos',no:{'Ceviche':'Rico, pero no es el número uno 🐟','Tallarines':'Casi, casi 🍝','Lo que vos cocines':'Aww… pero no, es otra 😅'},yes:'Me conocés por el estómago 🦐🍚'},
  {q:'¿Qué me gusta hacer en mi tiempo libre?',ok:'Todas las anteriores',no:{'Entrenar':'Sí… pero hay más 💪','Luchar':'También… pero no solo eso 🥋','Estudiar':'También, pero no es lo único 📚','Hacer plata':'Eso también… pero falta 💸'},yes:'Hombre multitarea 😎'},
- {q:'¿Qué es lo que más me gusta de ti?',ok:'Tu personalidad',no:{'Tu forma de tratarme':'Me encanta, pero hay algo que me gusta más 💗','Lo madura que eres':'Eso también suma, pero no es lo principal ✨','Tus memes':'Son buenos… pero no 😂'},yes:'Tu forma de ser me tiene enamorado 💘'},
+ {q:'¿Qué es lo que más me gusta de ti?',ok:'Tu personalidad',no:{'Tu forma de tratarme':'Me encanta, pero hay algo que me gusta más 💗','Lo madura que sos':'Eso también suma, pero no es lo principal ✨','Tus memes':'Son buenos… pero no 😂'},yes:'Tu forma de ser me tiene re enamorado 💘'},
  {q:'¿Quién se enoja más rápido?',ok:'Sofi y Panda',no:{'Axel':'¿¿Yo?? Si soy un pan de Dios 😇','Percha':'Percha es pura paz 🐾','Sofi':'Sí… pero no estás sola en esto 👀'},yes:'Las dos fieras de la casa 😤🐱'},
- {q:'¿Qué hago siempre que te extraño?',ok:'Doxearte',no:{'Escribirte':'Muy normal para ser yo 🤔','Llamarte':'Demasiado tierno, sospechoso 📞','Enviarte amenazas de muerte':'Bip… detecto exageración 🤖'},yes:'Sé dónde vives y te quiero igual 😌🔎'}];
-const QTITLES=[[10,'Novia certificada 💯'],[8,'Me conoces demasiado 💗'],[6,'Vas bien, pero hay que estudiar 📚'],[3,'Sofía, tenemos que hablar 😤'],[0,'¿Nos conocemos? 🤨']];
+ {q:'¿Qué hago siempre que te extraño?',ok:'Doxearte',no:{'Escribirte':'Muy normal para ser yo 🤔','Llamarte':'Demasiado tierno, sospechoso 📞','Enviarte amenazas de muerte':'Bip… detecto exageración 🤖'},yes:'Sé dónde vivís y te quiero igual 😌🔎'}];
+const QTITLES=[[10,'Novia certificada 💯'],[8,'Me conocés un montón 💗'],[6,'Vas bien, pero te falta estudiar 📚'],[3,'Sofía, tenemos que hablar 😤'],[0,'¿Nos conocemos? 🤨']];
 function wrapText(t,x,y,maxW,lh){const words=String(t).split(' ');let line='',lines=[];for(const w of words){const test=line?line+' '+w:w;if(g.measureText(test).width>maxW&&line){lines.push(line);line=w}else line=test}lines.push(line);lines.forEach((l,i)=>g.fillText(l,x,y+i*lh));return lines.length}
 const quiz={enter(){gameEnter();Object.assign(this,{i:0,lives:3,score:0,fails:0,state:'ask',msg:null,boxes:[],t:0,over:false});this.setup()},
  setup(){const Q=QUIZ[this.i];const opts=[Q.ok,...Object.keys(Q.no)].sort(()=>Math.random()-.5);const n=opts.length,cols=2,rows=Math.ceil(n/cols);this.firstTry=true;
@@ -543,7 +574,7 @@ const quiz={enter(){gameEnter();Object.assign(this,{i:0,lives:3,score:0,fails:0,
   if(this.msg){const m=this.msg;g.font='800 26px Nunito';const w=Math.min(W-60,g.measureText(m.txt).width+60);const y=H*.86;g.fillStyle=m.good?'#fff3d6':'#ffe0e0';rrect(W/2-w/2,y-46,w,m.txt.length>30?100:70,22);g.fill();g.fillStyle=m.good?'#5a3a20':'#7a2a33';g.textAlign='center';wrapText(m.txt,W/2,y-2,w-40,30)}
   gameHud(['❤'.repeat(Math.max(0,this.lives))+'♡'.repeat(Math.max(0,3-this.lives)),`✓ ${this.score}`])},
  down(x,y){audio();for(const b of this.boxes){if(b.drop||b.open)continue;if(Math.abs(x-b.x)<95&&y>b.y-90&&y<b.y+130){this.pick(b);return}}}};
-LETTERS.push({id:'quiz',t:'La carta de las cajitas',need:0,lock:()=>!S.read.quizPerfect,lockTxt:'se abre si aciertas todo en “¿Cuánto me conoces?”',txt:`Diez de diez. Ya sabía que me conocías, pero igual me hizo feliz verlo.\n\nNos conocimos por TikTok, nuestra canción es Honeybee, cada 16 es nuestro día y todavía tenemos una cita pendiente que pienso cumplir.\n\nGracias por ser mi niña, mi Coco y la fiera de la casa junto con Panda. Te quiero mucho.\n\n${CFG.el}`});
+LETTERS.push({id:'quiz',t:'La carta de las cajitas',need:0,lock:()=>!S.read.quizPerfect,lockTxt:'se abre si acertás todo en “¿Cuánto me conocés?”',txt:`Diez de diez. Ya sabía que me conocías, pero igual me hizo feliz verlo.\n\nNos conocimos por TikTok, nuestra canción es Honeybee, cada 16 es nuestro día y todavía tenemos una cita pendiente que pienso cumplir.\n\nGracias por ser mi niña, mi Coco y la fiera de la casa junto con Panda. Te quiero mucho.\n\n${CFG.el}`});
 
 /* ===== Cocina ===== */
 const RECIPES=[['Torta de fresa',['harina','huevo','leche','chocolate','fresa'],'torta'],['Empanadas',['harina','cebolla','huevo','queso'],'empanada'],['Desayuno juntos',['pan','huevo','queso','tomate'],'pan'],['Papas con queso',['papa','queso','leche','cebolla'],'papa'],['Postre de fresas',['fresa','leche','chocolate'],'fresa']];
@@ -589,7 +620,7 @@ const dance={enter(){gameEnter();musicMode='dance';const bpm=96,b=60/bpm;this.b=
   for(const n of this.notes){if(n.st)continue;const dtn=n.t-t;if(dtn>1.3)continue;const[x,yy]=SPOTS[n.s],y=yy*H,k=clamp(1-dtn/1.3,0,1);
    g.globalAlpha=Math.min(1,k*3);g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(x,y,48+(1-k)*120,0,7);g.stroke();g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(x,y,48,0,7);g.fill();img('i_corazon',x,y,70*(.85+k*.15));g.globalAlpha=1}
   this.hits=this.hits.filter(h=>(h.t-=dt)>0);for(const h of this.hits){g.globalAlpha=Math.min(1,h.t*2);g.font='900 30px Nunito';g.textAlign='center';g.fillStyle=h.c;g.fillText(h.txt,h.x,h.y-60-(.6-h.t)*60);g.globalAlpha=1}
-  gameHud([`♫ ${this.score}`,`x${this.combo}`]);if(t<this.t0+.2){bigText('Bailar',H*.18);bigText('Toca cada corazón cuando el anillo lo toque',H*.18+48,24,'#ffe7c4')}},
+  gameHud([`♫ ${this.score}`,`x${this.combo}`]);if(t<this.t0+.2){bigText('Bailar',H*.18);bigText('Tocá cada corazón cuando el anillo lo toque',H*.18+48,24,'#ffe7c4')}},
  down(x,y){audio();const t=now();let best=null,bd=1e9;for(const n of this.notes){if(n.st)continue;const[sx,sy]=SPOTS[n.s];if(Math.hypot(x-sx,y-sy*H)<80){const d=Math.abs(t-n.t);if(d<bd){bd=d;best=n}}}
   if(!best||bd>.4)return;const[sx,sy]=SPOTS[best.s];
   if(bd<.1){best.st=2;this.combo++;this.score+=3+Math.floor(this.combo/5);this.hits.push({x:sx,y:sy*H,txt:'¡Perfecto!',c:'#ffe08a',t:.6});burst(sx,sy*H,6);tone(784*Math.pow(2,(best.s%5)/12*2),.2,'triangle',.12)}
@@ -598,7 +629,7 @@ const dance={enter(){gameEnter();musicMode='dance';const bpm=96,b=60/bpm;this.b=
 
 /* ===== intro ===== */
 const intro={enter(){$('#hud').hidden=true;house.layout();const d=document.createElement('div');d.className='intro';d.id='intro';
-  d.innerHTML=`<h1>Nuestra casita</h1><p>Un regalo de ${CFG.el} para ${CFG.ella}</p><button class="big" id="enter">Entrar</button>`;$('#ui').appendChild(d);
+  d.innerHTML=`<h1>Nuestra casita</h1><p>Un regalo de ${CFG.el} para ${CFG.ella}${is16()?' · ¡Feliz 16! 💗':''}</p><button class="big" id="enter">Entrar</button><p style="font-size:13px;font-weight:700;opacity:.8">Tip: instalala en tu celu desde el menú ☰ así no se pierde nada</p>`;$('#ui').appendChild(d);
   $('#enter').onclick=()=>{audio();sfx.win();d.remove();go(house)}},
  update(dt){updCouple(dt);updCats(dt,null)},draw(dt){house.draw(dt)},down(){}};
 
@@ -606,7 +637,7 @@ const intro={enter(){$('#hud').hidden=true;house.layout();const d=document.creat
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);const[x,y]=toLocal(e);if(scene&&scene.down)scene.down(x,y)});
 cv.addEventListener('pointermove',e=>{const[x,y]=toLocal(e);if(scene&&scene.move)scene.move(x,y)});
 addEventListener('pointerup',e=>{const[x,y]=toLocal(e);if(scene&&scene.up)scene.up(x,y)});addEventListener('pointercancel',()=>{if(scene&&scene.up)scene.up()});
-$('#bSound').onclick=()=>{audio();setMusic(!S.music)};$('#bMenu').onclick=()=>{sfx.tap();menu()};$('#hearts').onclick=()=>toast(`Llevas ${S.hearts} ♥. Se ganan jugando, regando la flor y con el regalo diario.`);
+$('#bSound').onclick=()=>{audio();setMusic(!S.music)};$('#bMenu').onclick=()=>{sfx.tap();menu()};$('#hearts').onclick=()=>toast(`Tenés ${S.hearts} ♥. Se ganan jugando, regando la flor y con el regalo de cada día.`);
 let last=performance.now();
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;T+=dt;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
  if(scene){scene.update&&scene.update(dt);scene.draw&&scene.draw(dt)}
