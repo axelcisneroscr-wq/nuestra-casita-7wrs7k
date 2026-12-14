@@ -371,7 +371,7 @@ function letters(){const c=sheet(`<h3>Buzón</h3><p>Cartas para vos. Todos los d
 function openLetter(t,txt){const c=sheet(`<h3>${t}</h3><div class="letter">${txt.replace(/</g,'&lt;')}</div><div class="row">${waBtn(`Leí “${t}” en nuestra casita 💌 `)}<button class="ghost" id="bk">Volver al buzón</button></div>`);sfx.chime(9);c.querySelector('#bk').onclick=()=>{sfx.tap();letters()}}
 
 /* ===== WhatsApp ===== */
-CFG.wa='';// número de Axel con código de país, sin + (vacío = elige el chat)
+CFG.wa='51931666362';// número de Axel con código de país, sin + (vacío = elige el chat)
 const waLink=t=>`https://wa.me/${CFG.wa}?text=${encodeURIComponent(t)}`;
 const waBtn=(t,label='Contestarle a '+CFG.el)=>`<a class="wa" href="${waLink(t)}" target="_blank" rel="noopener">💬 ${label}</a>`;
 
