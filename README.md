@@ -1,2 +1,3 @@
-# nuestra-casita-7wrs7k
-Nuestra casita
+# Nuestra casita
+
+Un juego hecho con cariño.
