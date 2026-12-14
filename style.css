@@ -68,3 +68,5 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .opt.ok{background:#bfe0b5}.opt.no{background:#f2b8b8}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .acts.q{grid-template-columns:repeat(3,1fr)}.acts.q .act{flex-direction:column;gap:2px;padding:8px 4px 9px;justify-content:center;text-align:center}.acts.q .act span{align-items:center}.acts.q .act img{width:38px;height:38px}
+.poem-prev{font:500 17px/1.6 Fraunces,Georgia,serif;background:#f3e6d6;border-radius:14px;padding:12px 14px;margin:4px 0 12px;color:#5a4048}
+.poem-prev b{color:#c25a66}
