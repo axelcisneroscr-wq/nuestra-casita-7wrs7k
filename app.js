@@ -142,7 +142,7 @@ let petCount=0;
 
 /* ---------- escenas ---------- */
 let scene=null;
-function go(s,...args){if(scene&&scene.exit)scene.exit();if(MB.game&&(s===house||s===room||s===zoom))closeBar();scene=s;fx=[];$('#panel').hidden=true;$('#toast').hidden=true;$('#bBack').hidden=true;closeSheet();s.enter&&s.enter(...args)}
+function go(s,...args){if(scene&&scene.exit)scene.exit();if(MB.game&&(s===house||s===room||s===zoom)){MB.game=false;setPlaylist('casa');const d=$('#spotBar');if(d)d.classList.remove('top')}scene=s;fx=[];$('#panel').hidden=true;$('#toast').hidden=true;$('#bBack').hidden=true;closeSheet();s.enter&&s.enter(...args)}
 function panel(html){const p=$('#panel');p.innerHTML=html;p.hidden=false;p.style.top='';p.style.background='';p.style.pointerEvents='';return p}
 function closeSheet(){$('#sheet').hidden=true}
 function sheet(html){$('#sheetCard').innerHTML=html;$('#sheet').hidden=false;$('#sheetCard').scrollTop=0;return $('#sheetCard')}
@@ -420,13 +420,28 @@ const PLAYLIST={casa:['honeybee','soam','cure','stupid','deja','happier','drop',
  dulces:['badidea','good4u'],cocina:['embar','deja'],quiz:['stupid','soam'],memoria:['deja','happier'],poema:['lacy','honeybee'],cama:['teen','lacy'],dieciseis:['honeybee','soam','ume']};
 const SPOT='https://open.spotify.com/embed/artist/1McMsnEElThX1knmY4oliG?utm_source=generator&theme=0';
 const spotFrame=h=>`<iframe class="spot" src="${SPOT}" height="${h}" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
-let MB={key:null,i:0,game:false};
-function musicBar(key,game=false,top=false){if(is16()&&key==='casa')key='dieciseis';const L=PLAYLIST[key];if(!L)return;if(MB.key!==key)MB.i=0;MB.key=key;MB.game=game;
- let d=$('#spotBar');if(!d){d=document.createElement('div');d.id='spotBar';$('#ui').appendChild(d)}d.classList.toggle('top',!!top);
- const[id,t]=SONG[L[MB.i%L.length]];
- d.innerHTML=`<iframe class="spot" src="https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0" height="80" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe><div class="sb-row"><span>♪ ${t}${L.length>1?` · ${MB.i%L.length+1}/${L.length}`:''}</span>${L.length>1?'<button id="sbN">Siguiente ▸</button>':''}<button id="sbX" aria-label="Cerrar">✕</button></div>`;
- const n=d.querySelector('#sbN');if(n)n.onclick=()=>{MB.i++;musicBar(MB.key,MB.game,top)};d.querySelector('#sbX').onclick=closeBar;$('#bSound').classList.remove('off')}
-function closeBar(){const d=$('#spotBar');if(d)d.remove();MB.key=null;$('#bSound').classList.add('off')}
+let MB={key:null,i:0,game:false,ctl:null,api:null,playing:false,ending:false,shown:false,uri:null};
+window.onSpotifyIframeApiReady=api=>{MB.api=api;if(MB.key)mbMount()};
+(()=>{const sc=document.createElement('script');sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.async=true;document.head.appendChild(sc)})();
+const mbList=()=>PLAYLIST[MB.key]||PLAYLIST.casa;
+const mbSong=()=>SONG[mbList()[MB.i%mbList().length]];
+function mbEl(){let d=$('#spotBar');if(!d){d=document.createElement('div');d.id='spotBar';d.innerHTML='<div id="spotEmbed"></div><div class="sb-row"><span id="sbT"></span><button id="sbN">Siguiente ▸</button><button id="sbX" aria-label="Ocultar">✕</button></div>';$('#ui').appendChild(d);
+ d.querySelector('#sbN').onclick=()=>mbNext(true);d.querySelector('#sbX').onclick=closeBar}return d}
+function mbLabel(){const L=mbList(),t=$('#sbT');if(t)t.textContent=`♪ ${mbSong()[1]} · ${MB.i%L.length+1}/${L.length}`}
+function mbMount(){const d=mbEl();const uri='spotify:track:'+mbSong()[0];mbLabel();
+ if(MB.ctl){if(MB.uri!==uri){MB.uri=uri;MB.ending=false;MB.ctl.loadUri(uri);if(MB.playing)setTimeout(()=>MB.ctl.play(),400)}return}
+ if(!MB.api){if(!d.querySelector('iframe')){d.querySelector('#spotEmbed').innerHTML=`<iframe class="spot" src="https://open.spotify.com/embed/track/${mbSong()[0]}?utm_source=generator&theme=0" height="80" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`}return}
+ d.querySelector('#spotEmbed').innerHTML='<div id="spotTarget"></div>';MB.uri=uri;
+ MB.api.createController(d.querySelector('#spotTarget'),{uri,width:'100%',height:80},ctl=>{MB.ctl=ctl;
+  ctl.addListener('playback_update',e=>{const{isPaused,position,duration}=e.data||{};if(isPaused===false)MB.playing=true;
+   if(duration>0&&position>=duration-900&&!MB.ending){MB.ending=true;mbNext(false)}
+   else if(isPaused&&MB.playing&&position===0&&!MB.ending&&duration>0){/* fin silencioso */}});
+  ctl.addListener('playback_started',()=>{MB.playing=true;MB.ending=false})})}
+function mbNext(manual){MB.i=(MB.i+1)%mbList().length;MB.ending=false;const uri='spotify:track:'+mbSong()[0];mbLabel();
+ if(MB.ctl){MB.uri=uri;MB.ctl.loadUri(uri);if(MB.playing||!manual)setTimeout(()=>{MB.ctl.play();MB.playing=true},450)}else{const f=$('#spotBar iframe');if(f)f.src=`https://open.spotify.com/embed/track/${mbSong()[0]}?utm_source=generator&theme=0`}}
+function setPlaylist(key){if(is16()&&key==='casa')key='dieciseis';if(!PLAYLIST[key]||MB.key===key)return;MB.key=key;MB.i=0;mbMount()}
+function musicBar(key,game=false,top=false){setPlaylist(key);MB.game=game;const d=mbEl();d.hidden=false;d.classList.toggle('top',!!top);MB.shown=true;if(!MB.ctl&&!d.querySelector('iframe')&&!d.querySelector('#spotTarget'))mbMount();$('#bSound').classList.remove('off')}
+function closeBar(){const d=$('#spotBar');if(d)d.hidden=true;MB.shown=false;$('#bSound').classList.add('off')}
 function tocadiscos(){musicBar('casa');toast('Dale play ▶ y elegí con “Siguiente”',3000)}
 function danceMenu(){go(dance)}
 
@@ -690,14 +705,14 @@ const dance={enter(){gameEnter();musicMode='dance';const bpm=96,b=60/bpm;this.b=
 /* ===== intro ===== */
 const intro={enter(){$('#hud').hidden=true;house.layout();const d=document.createElement('div');d.className='intro';d.id='intro';
   d.innerHTML=`<h1>Nuestra casita</h1><p>Un regalo de ${CFG.el} para ${CFG.ella}${is16()?' · ¡Feliz 16! 💗':''}</p><button class="big" id="enter">Entrar</button><p style="font-size:13px;font-weight:700;opacity:.8">Tip: instalala en tu celu desde el menú ☰ así no se pierde nada</p>`;$('#ui').appendChild(d);
-  $('#enter').onclick=()=>{audio();sfx.win();d.remove();go(house)}},
+  $('#enter').onclick=()=>{audio();sfx.win();d.remove();go(house);musicBar('casa');setTimeout(()=>{if(MB.ctl){MB.ctl.play();}toast('Dale play ▶ abajo y la música no para más 🎶',3500)},1500)}},
  update(dt){updCouple(dt);updCats(dt,null)},draw(dt){house.draw(dt)},down(){}};
 
 /* ---------- bucle ---------- */
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);const[x,y]=toLocal(e);if(scene&&scene.down)scene.down(x,y)});
 cv.addEventListener('pointermove',e=>{const[x,y]=toLocal(e);if(scene&&scene.move)scene.move(x,y)});
 addEventListener('pointerup',e=>{const[x,y]=toLocal(e);if(scene&&scene.up)scene.up(x,y)});addEventListener('pointercancel',()=>{if(scene&&scene.up)scene.up()});
-$('#bSound').onclick=()=>{audio();sfx.tap();if($('#spotBar'))closeBar();else musicBar(scene===room&&room.m==='cama'?'cama':'casa')};$('#bMenu').onclick=()=>{sfx.tap();menu()};$('#hearts').onclick=()=>toast(`Tenés ${S.hearts} ♥. Se ganan jugando, regando la flor y con el regalo de cada día.`);
+$('#bSound').onclick=()=>{audio();sfx.tap();if($('#spotBar')&&!$('#spotBar').hidden)closeBar();else musicBar(scene===room&&room.m==='cama'?'cama':'casa')};$('#bMenu').onclick=()=>{sfx.tap();menu()};$('#hearts').onclick=()=>toast(`Tenés ${S.hearts} ♥. Se ganan jugando, regando la flor y con el regalo de cada día.`);
 let last=performance.now();
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;T+=dt;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
  if(scene){scene.update&&scene.update(dt);scene.draw&&scene.draw(dt)}
