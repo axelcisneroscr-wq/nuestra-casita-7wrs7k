@@ -52,7 +52,7 @@ const sfx={tap(){tone(880,.08,'sine',.12)},heart(){tone(988,.09,'sine',.13);tone
  jump(){tone(420,.16,'sine',.12,0,null,820)},whoosh(){tone(300,.18,'sine',.08,0,null,700)},pop(){tone(660,.06,'square',.05);tone(990,.08,'sine',.1,.03)},
  coin(){tone(1175,.07,'square',.05);tone(1568,.15,'square',.05,.06)}};
 const CH=[[65.41,[261.6,329.6,392]],[55,[220,261.6,329.6]],[43.65,[174.6,220,261.6,349.2]],[49,[196,246.9,293.7,392]]];
-function sched(){if(!AC)return;while(nextNote<AC.currentTime+.35){const t=nextNote;
+function sched(){if(!AC)return;if(musicMode!=='dance-synth'){nextNote=AC.currentTime+.2;return}while(nextNote<AC.currentTime+.35){const t=nextNote;
  if(musicMode==='calm'){const bar=Math.floor(step/8)%4,c=CH[bar],i=step%8;
   if(i===0){toneAt(t,c[0]*2,1.9,'sine',.16,musicBus);c[1].forEach(f=>toneAt(t,f,2.2,'sine',.025,musicBus))}
   const arp=[0,1,2,1,3,2,1,2][i];toneAt(t,(c[1][arp%c[1].length])*(i>3?2:1),.5,'triangle',.05,musicBus);
@@ -141,7 +141,7 @@ let petCount=0;
 
 /* ---------- escenas ---------- */
 let scene=null;
-function go(s,...args){if(scene&&scene.exit)scene.exit();scene=s;fx=[];$('#panel').hidden=true;$('#toast').hidden=true;$('#bBack').hidden=true;closeSheet();s.enter&&s.enter(...args)}
+function go(s,...args){if(scene&&scene.exit)scene.exit();if(MB.game&&(s===house||s===room||s===zoom))closeBar();scene=s;fx=[];$('#panel').hidden=true;$('#toast').hidden=true;$('#bBack').hidden=true;closeSheet();s.enter&&s.enter(...args)}
 function panel(html){const p=$('#panel');p.innerHTML=html;p.hidden=false;p.style.top='';p.style.background='';p.style.pointerEvents='';return p}
 function closeSheet(){$('#sheet').hidden=true}
 function sheet(html){$('#sheetCard').innerHTML=html;$('#sheet').hidden=false;$('#sheetCard').scrollTop=0;return $('#sheetCard')}
@@ -242,7 +242,7 @@ const POEM_T=[
  {t:['Entre libros y gatitos','encontré mi {a}:','tu risa, mi {b},','tu voz, pura {c}. Quiero {d}.']}];
 const POEM_W={a:['refugio','lugar','sueño','rincón','verso','universo','abrazo','hogar'],b:['sol','latido','chocolate','domingo','ronroneo','café','cielo','canción'],c:['calma','música','primavera','magia','poesía','luz','dulce','casita'],d:['quedarme','soñar','crecer','bailar','envejecer','perderme','reír','volar']};
 const SLOTN={a:'Un lugar',b:'Algo dulce',c:'Una sensación',d:'Un deseo'};
-function poemClub(){const T0=pick(POEM_T),ch={};const slots=['a','b','c','d'];let i=0;
+function poemClub(){if(!$('#spotBar'))musicBar('poema');const T0=pick(POEM_T),ch={};const slots=['a','b','c','d'];let i=0;
  const step=()=>{if(i>=slots.length){finish();return}const s=slots[i],opts=POEM_W[s].slice().sort(()=>Math.random()-.5).slice(0,4);
   const c=sheet(`<h3>Club de poemas</h3><p>Elegí una palabra (${i+1}/4) · <b>${SLOTN[s]}</b></p><div class="poem-prev">${render(true)}</div><div class="opts">${opts.map(w=>`<button class="opt" data-w="${w}">${w}</button>`).join('')}</div><div class="row"><button class="ghost" id="cl">Salir</button></div>`);
   c.querySelector('#cl').onclick=closeSheet;c.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ch[s]=b.dataset.w;sfx.chime(i+3);i++;step()})};
@@ -371,15 +371,24 @@ function letters(){const c=sheet(`<h3>Buzón</h3><p>Cartas para vos. Todos los d
   const l=LETTERS.find(x=>x.id===id);if(l.lock&&l.lock()){toast('Acertá todo en “¿Cuánto me conocés?” para abrirla 🎁');return}if(S.total<l.need){toast(`Te faltan ${l.need-S.total} ♥ para abrirla`);return}if(!S.read[id]){S.read[id]=1;save();addHearts(2)}openLetter(l.t,l.txt)})}
 function openLetter(t,txt){const c=sheet(`<h3>${t}</h3><div class="letter">${txt.replace(/</g,'&lt;')}</div><div class="row">${waBtn(`Leí “${t}” en nuestra casita 💌 `)}<button class="ghost" id="bk">Volver al buzón</button></div>`);sfx.chime(9);c.querySelector('#bk').onclick=()=>{sfx.tap();letters()}}
 
-/* ===== música de Olivia Rodrigo (reproductor oficial de Spotify) ===== */
+/* ===== música de Olivia Rodrigo por momento (reproductor oficial de Spotify) ===== */
+const SONG={honeybee:['407LgLkk1uM3wMO6jVRe0a','honeybee'],soam:['5Jh1i0no3vJ9u4deXkb4aV','so american'],ume:['6Hdc3IQeyCxG5d14uAcwQW','u + me = <3'],cure:['55pBIZO1cqoldeqpp5WR7H','the cure'],
+ stupid:['4LfCY65LvojKjWEnU7fNN4','stupid song'],deja:['6HU7h9RYOaPRFeh0R3UeAr','deja vu'],happier:['2tGvwE8GcFKwNdAXMnlbfl','happier'],drop:['7Hc6qcJG4NtyZgbNvQyd8U','drop dead'],
+ good4u:['4ZtFanR9U6ndgddUvNcjcG','good 4 u'],badidea:['3IX0yuEVvDbnqUwMBB3ouC','bad idea right?'],embar:['26QLJMK8G0M06sk7h7Fkse','love is embarrassing'],lacy:['6QT6j7rKt7Vk3IuV2AUO9W','lacy'],
+ teen:['7fesNTgTEMEH0ye8MOgEDY','teenage dream'],purple:['4XYCWx98N3h7Y4FtDFmpd5','purple'],xmas:['4UjYZS6Jbt3lee27qmiNOu','take me home (4 christmas)']};
+const PLAYLIST={casa:['honeybee','soam','cure','stupid','deja','happier','drop','purple'],baile:['honeybee','soam','ume'],nubes:['drop','cure'],estrellas:['teen','lacy'],
+ dulces:['badidea','good4u'],cocina:['embar','deja'],quiz:['stupid','soam'],memoria:['deja','happier'],poema:['lacy','honeybee'],cama:['teen','lacy'],dieciseis:['honeybee','soam','ume']};
 const SPOT='https://open.spotify.com/embed/artist/1McMsnEElThX1knmY4oliG?utm_source=generator&theme=0';
 const spotFrame=h=>`<iframe class="spot" src="${SPOT}" height="${h}" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
-let spotOn=false;
-function tocadiscos(){if(musicBus)musicBus.gain.setTargetAtTime(0,AC.currentTime,.2);spotOn=true;
- const c=sheet(`<h3>Tocadiscos 🎧</h3><p>Nuestra música: Olivia Rodrigo. Dale play y elegí la que quieras.</p>${spotFrame(352)}<p style="font-size:13px;margin-top:8px">Si tenés sesión iniciada en Spotify suenan completas; si no, un pedacito de cada una.</p><div class="row"><button class="big" id="cl">Listo</button></div>`);
- c.querySelector('#cl').onclick=closeSheet}
-function danceMenu(){const c=sheet(`<h3>¿Con qué bailamos?</h3><div class="list"><button class="li" id="dO"><img src="a/p_bailar.webp" alt=""><span>Con nuestra música<small>Olivia Rodrigo, desde Spotify</small></span></button><button class="li" id="dC"><img src="a/i_corazon.webp" alt=""><span>Con la música de la casita<small>el juego de ritmo de siempre</small></span></button></div><div class="row"><button class="ghost" id="cl">Cancelar</button></div>`);
- c.querySelector('#cl').onclick=closeSheet;c.querySelector('#dC').onclick=()=>{closeSheet();dance.spot=false;go(dance)};c.querySelector('#dO').onclick=()=>{closeSheet();dance.spot=true;go(dance)}}
+let MB={key:null,i:0,game:false};
+function musicBar(key,game=false,top=false){if(is16()&&key==='casa')key='dieciseis';const L=PLAYLIST[key];if(!L)return;if(MB.key!==key)MB.i=0;MB.key=key;MB.game=game;
+ let d=$('#spotBar');if(!d){d=document.createElement('div');d.id='spotBar';$('#ui').appendChild(d)}d.classList.toggle('top',!!top);
+ const[id,t]=SONG[L[MB.i%L.length]];
+ d.innerHTML=`<iframe class="spot" src="https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0" height="80" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe><div class="sb-row"><span>♪ ${t}${L.length>1?` · ${MB.i%L.length+1}/${L.length}`:''}</span>${L.length>1?'<button id="sbN">Siguiente ▸</button>':''}<button id="sbX" aria-label="Cerrar">✕</button></div>`;
+ const n=d.querySelector('#sbN');if(n)n.onclick=()=>{MB.i++;musicBar(MB.key,MB.game,top)};d.querySelector('#sbX').onclick=closeBar;$('#bSound').classList.remove('off')}
+function closeBar(){const d=$('#spotBar');if(d)d.remove();MB.key=null;$('#bSound').classList.add('off')}
+function tocadiscos(){musicBar('casa');toast('Dale play ▶ y elegí con “Siguiente”',3000)}
+function danceMenu(){go(dance)}
 
 /* ===== WhatsApp ===== */
 CFG.wa='51931666362';// número de Axel con código de país, sin + (vacío = elige el chat)
@@ -392,7 +401,7 @@ function album(){const c=sheet(`<h3>Nuestro álbum</h3><p>Deslizá para ver las 
  const al=c.querySelector('#alb');c.querySelector('#cl').onclick=closeSheet;c.querySelector('#pv').onclick=()=>al.scrollBy({left:-al.clientWidth,behavior:'smooth'});c.querySelector('#nx').onclick=()=>al.scrollBy({left:al.clientWidth,behavior:'smooth'})}
 
 /* ===== memoria ===== */
-function memory(){const pool=ALBUM.map(a=>a[0]).sort(()=>Math.random()-.5).slice(0,8);const deck=[...pool,...pool].sort(()=>Math.random()-.5);let open=[],found=0,moves=0,lock=false;
+function memory(){musicBar('memoria');const pool=ALBUM.map(a=>a[0]).sort(()=>Math.random()-.5).slice(0,8);const deck=[...pool,...pool].sort(()=>Math.random()-.5);let open=[],found=0,moves=0,lock=false;
  const c=sheet(`<h3>Memoria</h3><p id="mi">Encontrá las 8 parejas. Intentos: 0</p><div class="mem">${deck.map((k,i)=>`<button class="mc" data-i="${i}" aria-label="Carta"><img src="a/${k}.webp" alt=""></button>`).join('')}</div><div class="row"><button class="ghost" id="cl">Salir</button></div>`);
  c.querySelector('#cl').onclick=closeSheet;
  c.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('up'))return;b.classList.add('up');sfx.pop();open.push(b);if(open.length<2)return;moves++;const[a,z]=open;lock=true;
@@ -452,7 +461,7 @@ function bigText(t,y,s=46,c='#fff'){g.font=`600 ${s}px Fraunces,Georgia,serif`;g
 function gameEnter(label='‹ Salir'){$('#hud').hidden=false;back(label,()=>go(house))}
 
 /* ===== Sueño 1: entre nubes ===== */
-const flappy={enter(){gameEnter();Object.assign(this,{y:H*.45,vy:0,time:40,lives:3,inv:0,score:0,objs:[],spawn:.5,scroll:0,ready:true,over:false,el:0})},
+const flappy={enter(){gameEnter();musicBar('nubes',true);Object.assign(this,{y:H*.45,vy:0,time:40,lives:3,inv:0,score:0,objs:[],spawn:.5,scroll:0,ready:true,over:false,el:0})},
  update(dt){if(this.ready||this.over)return;this.el+=dt;this.time-=dt;this.scroll+=dt*(140+this.el*3);this.vy+=1500*dt;this.y+=this.vy*dt;if(this.y<130){this.y=130;this.vy=0}if(this.y>H-90){this.y=H-90;this.vy=-200}
   this.inv-=dt;this.spawn-=dt;if(this.spawn<0){this.spawn=R(.45,.75);const r=Math.random(),st=.2+this.el*.006;const k=r<st?'i_tormenta':r<st+.1?'i_corazon_oro':r<st+.25?'i_estrella':'i_corazon';this.objs.push({k,x:W+60,y:R(170,H-140),ph:R(0,6),v:R(250,300)+this.el*4})}
   for(const o of this.objs){o.x-=o.v*dt;o.y+=Math.sin(T*2+o.ph)*20*dt;const d=Math.hypot(o.x-200,o.y-this.y);
@@ -476,7 +485,7 @@ const SHAPES=[
  {n:'Nuestra casita',m:'Algún día, una de verdad.',p:[[.15,.95],[.15,.45],[.5,.1],[.85,.45],[.85,.95],[.15,.95],[.4,.95,1],[.4,.68],[.6,.68],[.6,.95]]},
  {n:`${CFG.el[0]} + ${CFG.ella[0]}`,m:`${CFG.el} y ${CFG.ella}, escrito en el cielo.`,p:[[.02,.95],[.2,.1],[.38,.95],[.1,.62,1],[.3,.62],[.95,.22,1],[.8,.1],[.6,.2],[.62,.45],[.9,.58],[.93,.85],[.75,.97],[.55,.88]]},
  {n:'Infinito',m:'Para siempre, ¿dale?',p:lemn(14)}];
-const stars={enter(){gameEnter();this.i=0;this.k=0;this.done=0;this.t0=now();this.msg=0;this.wrong=0;this.setup()},
+const stars={enter(){gameEnter();musicBar('estrellas',true);this.i=0;this.k=0;this.done=0;this.t0=now();this.msg=0;this.wrong=0;this.setup()},
  setup(){const s=SHAPES[this.i],bx=90,by=H*.2,bw=540,bh=Math.min(540,H*.5);this.pts=s.p.map(([x,y,j])=>({x:bx+x*bw,y:by+y*bh,j,on:false}));
   // puntos repetidos (cierre) se fusionan con el primero
   this.pts.forEach((p,i)=>{const f=this.pts.findIndex(q=>Math.hypot(q.x-p.x,q.y-p.y)<4);p.same=f<i?f:-1});this.k=0;this.msg=0},
@@ -499,7 +508,7 @@ const stars={enter(){gameEnter();this.i=0;this.k=0;this.done=0;this.t0=now();thi
 const SWEETS=['fresa','chocolate','torta','dona','cupcake','helado','galleta','chupetin','macaron','gomitas','algodon'];
 const GROUND=[['o_gato_naranja',150,'¡Gato gordo!'],['o_gato_bola',150,'¡Gato bola!'],['o_salchicha',180,'¡Salchicha!'],['o_pug',130,'¡Pug!']];
 const AIR=[['o_paloma',150,'¡Paloma!'],['o_gato_globos',125,'¡Gato volador!'],['o_shiba',165,'¡Súper perro!'],['o_abeja',140,'¡Abeja!']];
-const runner={enter(){gameEnter();Object.assign(this,{scroll:0,speed:380,time:50,lives:3,inv:0,score:0,eaten:0,objs:[],spawn:1.4,ready:true,over:false,gy:H*.795,duckHold:false,duckT:0,btn:H-108,sw:null,
+const runner={enter(){gameEnter();musicBar('dulces',true,true);Object.assign(this,{scroll:0,speed:380,time:50,lives:3,inv:0,score:0,eaten:0,objs:[],spawn:1.4,ready:true,over:false,gy:H*.795,duckHold:false,duckT:0,btn:H-108,sw:null,
   p:[{who:'el',x:250,y:0,vy:0,jumps:0,duck:false},{who:'ella',x:135,y:0,vy:0,jumps:0,duck:false}],queue:[],cat:{x:30}})},
  jump(){this.p.forEach((p,i)=>this.queue.push({t:i?.12:0,p,a:'j'}));sfx.jump()},
  duck(on){this.p.forEach((p,i)=>this.queue.push({t:i?.12:0,p,a:on?'d':'u'}))},
@@ -554,7 +563,7 @@ const QUIZ=[
  {q:'¿Qué hago siempre que te extraño?',ok:'Doxearte',no:{'Escribirte':'Muy normal para ser yo 🤔','Llamarte':'Demasiado tierno, sospechoso 📞','Enviarte amenazas de muerte':'Bip… detecto exageración 🤖'},yes:'Sé dónde vivís y te quiero igual 😌🔎'}];
 const QTITLES=[[10,'Novia certificada 💯'],[8,'Me conocés un montón 💗'],[6,'Vas bien, pero te falta estudiar 📚'],[3,'Sofía, tenemos que hablar 😤'],[0,'¿Nos conocemos? 🤨']];
 function wrapText(t,x,y,maxW,lh){const words=String(t).split(' ');let line='',lines=[];for(const w of words){const test=line?line+' '+w:w;if(g.measureText(test).width>maxW&&line){lines.push(line);line=w}else line=test}lines.push(line);lines.forEach((l,i)=>g.fillText(l,x,y+i*lh));return lines.length}
-const quiz={enter(){gameEnter();Object.assign(this,{i:0,lives:3,score:0,fails:0,state:'ask',msg:null,boxes:[],t:0,over:false});this.setup()},
+const quiz={enter(){gameEnter();musicBar('quiz',true);Object.assign(this,{i:0,lives:3,score:0,fails:0,state:'ask',msg:null,boxes:[],t:0,over:false});this.setup()},
  setup(){const Q=QUIZ[this.i];const opts=[Q.ok,...Object.keys(Q.no)].sort(()=>Math.random()-.5);const n=opts.length,cols=2,rows=Math.ceil(n/cols);this.firstTry=true;
   this.boxes=opts.map((o,j)=>{const r=Math.floor(j/cols),c=j%cols,inRow=Math.min(cols,n-r*cols);const x=inRow===1?W/2:W/2+(c-.5)*300;return{o,x,y:H*.46+r*(H*.44/rows),gone:0,open:0,shake:0,ph:R(0,6),drop:0}});this.state='ask';this.msg=null},
  update(dt){this.t+=dt;for(const b of this.boxes){if(b.drop){b.drop+=dt;b.vx=b.vx||R(260,380)*(b.x>W/2?1:-1);b.x+=b.vx*dt;b.vy=(b.vy||-420)+1500*dt;b.y+=b.vy*dt;b.rot=(b.rot||0)+dt*6*Math.sign(b.vx)}if(b.open)b.open+=dt;b.shake-=dt}
@@ -590,7 +599,7 @@ LETTERS.push({id:'quiz',t:'La carta de las cajitas',need:0,lock:()=>!S.read.quiz
 /* ===== Cocina ===== */
 const RECIPES=[['Torta de fresa',['harina','huevo','leche','chocolate','fresa'],'torta'],['Empanadas',['harina','cebolla','huevo','queso'],'empanada'],['Desayuno juntos',['pan','huevo','queso','tomate'],'pan'],['Papas con queso',['papa','queso','leche','cebolla'],'papa'],['Postre de fresas',['fresa','leche','chocolate'],'fresa']];
 const ING=['huevo','tomate','papa','cebolla','queso','pan','fresa','chocolate','harina','leche'];
-const cook={enter(){gameEnter();Object.assign(this,{time:60,score:0,done:0,ri:0,ci:0,bub:[],fly:[],over:false,pop:0,order:RECIPES.slice().sort(()=>Math.random()-.5)});this.fill()},
+const cook={enter(){gameEnter();musicBar('cocina',true);Object.assign(this,{time:60,score:0,done:0,ri:0,ci:0,bub:[],fly:[],over:false,pop:0,order:RECIPES.slice().sort(()=>Math.random()-.5)});this.fill()},
  rec(){return this.order[this.ri%this.order.length]},
  fill(){const need=this.rec()[1][this.ci];const want=8;while(this.bub.length<want){const k=this.bub.some(b=>b.k===need)?pick(ING):need;this.bub.push({k,x:R(90,W-90),y:R(H*.5,H-110),vx:R(-60,60),vy:R(-60,60),r:62,sh:0,in:0})}
   if(!this.bub.some(b=>b.k===need)){this.bub[0].k=need}},
@@ -614,13 +623,12 @@ const cook={enter(){gameEnter();Object.assign(this,{time:60,score:0,done:0,ri:0,
    else{b.sh=.4;this.time-=3;sfx.bad();floatText('-3 s',b.x,b.y-60,'#ffb3b3')}return}}}};
 
 /* ===== Baile ===== */
-const SPOTS=[[150,.3],[570,.3],[110,.52],[610,.52],[160,.74],[560,.74],[360,.2],[360,.84]];
-const dance={enter(){gameEnter();musicMode='dance';const bpm=96,b=60/bpm;this.b=b;this.t0=now()+(this.spot?6:1.2);
-  if(this.spot){if(musicBus)musicBus.gain.setTargetAtTime(0,AC.currentTime,.2);const d=document.createElement('div');d.id='spotBar';d.innerHTML=spotFrame(80);$('#ui').appendChild(d);toast('Dale play a la canción 🎶 y bailamos',4500)}this.notes=[];let last=-1;
+const SPOTS=[[150,.3],[570,.3],[110,.5],[610,.5],[150,.68],[570,.68],[360,.22]];
+const dance={enter(){gameEnter();musicMode='dance';const bpm=96,b=60/bpm;this.b=b;this.spot=true;this.t0=now()+6;musicBar('baile',true);toast('Dale play a honeybee 🐝 y bailamos',4500);this.notes=[];let last=-1;
   for(let i=4;i<68;i++){if(i%8===7)continue;if(i>20&&i%4===2&&Math.random()<.5)this.addNote(i+.5,last);last=this.addNote(i,last);if(i>36&&i%2)i++}
   this.score=0;this.combo=0;this.maxc=0;this.hits=[];this.over=false;this.lastBeat=-1;this.end=this.notes[this.notes.length-1].t+1.5;this.perf=0},
  addNote(beat,last){let s;do{s=RI(0,SPOTS.length-1)}while(s===last);this.notes.push({t:this.t0+beat*this.b,s,st:0});return s},
- exit(){musicMode='calm';const d=$('#spotBar');if(d)d.remove();if(this.spot&&musicBus&&S.music)musicBus.gain.setTargetAtTime(.5,AC.currentTime,.5)},
+ exit(){musicMode='calm'},
  update(){const t=now();if(AC&&!this.spot){const bt=Math.floor((t+.25-this.t0)/this.b);if(bt>this.lastBeat){this.lastBeat=bt;const at=this.t0+bt*this.b;if(at>this.t0-.01&&at<this.end-1){toneAt(at,140,.22,'sine',.35,master,45);if(bt%2)toneAt(at,6000,.03,'square',.015,master);
    if(bt%4===0){const c=CH[Math.floor(bt/4)%4];c[1].forEach(f=>toneAt(at,f,this.b*3.8,'triangle',.03,master));toneAt(at,c[0]*2,this.b*3.5,'sine',.13,master)}
    toneAt(at+this.b/2,6000,.02,'square',.01,master)}}}
@@ -649,13 +657,13 @@ const intro={enter(){$('#hud').hidden=true;house.layout();const d=document.creat
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);const[x,y]=toLocal(e);if(scene&&scene.down)scene.down(x,y)});
 cv.addEventListener('pointermove',e=>{const[x,y]=toLocal(e);if(scene&&scene.move)scene.move(x,y)});
 addEventListener('pointerup',e=>{const[x,y]=toLocal(e);if(scene&&scene.up)scene.up(x,y)});addEventListener('pointercancel',()=>{if(scene&&scene.up)scene.up()});
-$('#bSound').onclick=()=>{audio();setMusic(!S.music)};$('#bMenu').onclick=()=>{sfx.tap();menu()};$('#hearts').onclick=()=>toast(`Tenés ${S.hearts} ♥. Se ganan jugando, regando la flor y con el regalo de cada día.`);
+$('#bSound').onclick=()=>{audio();sfx.tap();if($('#spotBar'))closeBar();else musicBar(scene===room&&room.m==='cama'?'cama':'casa')};$('#bMenu').onclick=()=>{sfx.tap();menu()};$('#hearts').onclick=()=>toast(`Tenés ${S.hearts} ♥. Se ganan jugando, regando la flor y con el regalo de cada día.`);
 let last=performance.now();
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;T+=dt;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
  if(scene){scene.update&&scene.update(dt);scene.draw&&scene.draw(dt)}
  for(const p of fx)if(p.k==='cake'){const k=1-p.life/p.max;img('i_torta',p.x,p.y-k*40,200*(k<.15?k/.15:1),null,{a:Math.min(1,p.life*2)})}
  drawFx(dt);requestAnimationFrame(loop)}
-resize();updHud();setMusic(S.music);
+resize();updHud();$('#bSound').classList.add('off');
 loadAll().then(()=>{buildNight();$('#loading').remove();go(intro);requestAnimationFrame(loop)});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
