@@ -71,3 +71,5 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .poem-prev{font:500 17px/1.6 Fraunces,Georgia,serif;background:#f3e6d6;border-radius:14px;padding:12px 14px;margin:4px 0 12px;color:#5a4048}
 .poem-prev b{color:#c25a66}
 .wa{display:inline-flex;align-items:center;justify-content:center;background:#3aa76d;color:#fff;border-radius:99px;padding:13px 20px;font-weight:900;text-decoration:none;box-shadow:0 5px 0 #2a7d51}
+.spot{width:100%;border-radius:12px;border:0;display:block}
+#spotBar{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom))}#spotBar .spot{height:80px}
