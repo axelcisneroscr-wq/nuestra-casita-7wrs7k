@@ -24,6 +24,7 @@ const NAMES=['casa','d_nubes','d_estrellas','d_dulces',
  ...['gris','esmo'].flatMap(w=>['sit','blink','walk1','walk2','sleep','belly','play'].map(n=>'c_'+w+'_'+n)),
  ...['gato_naranja','gato_bola','salchicha','pug','paloma','gato_globos','shiba','abeja'].map(n=>'o_'+n),'el_duck','ella_duck','el_jump','ella_jump',
  ...['robot','robot_hola','robot_dormido','ovillo','raton','camita','dona','cupcake','helado','galleta','chupetin','macaron','gomitas','algodon','cuaderno','croquetas','pluma','rosa'].map(n=>'i_'+n),
+ ...['s_caricia','s_beso','s_pochoclo','s_compartir','b_cucharita','b_beso'],
  ...['huevo','tomate','papa','cebolla','queso','pan','fresa','chocolate','harina','leche','torta','empanada','flor0','flor1','flor2','flor3','flor4','flor5','corazon','corazon_oro','estrella','sobre','regalo','tormenta'].map(n=>'i_'+n)];
 const IMG={};
 function loadAll(){let n=0;return Promise.all(NAMES.map(k=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{n++;$('#ldt').textContent=`Preparando la casita… ${Math.round(n/NAMES.length*100)} %`;r()};i.src='a/'+k+'.webp';IMG[k]=i})))}
@@ -271,7 +272,7 @@ function zoomTo(k){go(zoom,k,false)}
 function roomLayout(k){const r=ROOMS[k].r,w=W-28,s=w/r[2],h=r[3]*s;return{x:14,y:118,w,h,s}}
 const MOMENTS={
  cama:{room:'dormitorio',img:'p_cama',cx:287,b:620,w:380,text:'Shhh… se quedaron dormiditos.'},
- tele:{room:'sala',img:'p_sofa',cx:290,b:965,w:330,text:'Peli, mantita y pochoclo.'},
+ tele:{room:'sala',img:'p_sofa',cx:225,b:1005,w:330,text:'Peli, mantita y pochoclo. Tocá la tele para cambiar de canal 📺'},
  columpio:{room:'jardin',img:'p_columpio',cx:858,b:1250,w:190,text:'Tocá para empujar el columpio.'}};
 const ACTS0={
  dormitorio:[['cama','Dormir juntos','p_cama','un ratito'],['soñar','Soñar','i_estrella','3 sueños',1]],
@@ -280,17 +281,52 @@ const ACTS0={
  cocina:[['cocina','Cocinar juntos','p_cocinar','juego de recetas',1],['merienda','Torta sorpresa','i_torta','cada día']],
  jardin:[['columpio','Columpio','p_columpio','empujar'],['regar','Regar la flor','i_flor3','1 vez al día'],['cartas','Buzón','i_sobre','cartas'],['carrera','Sueño de dulces','i_fresa','juego',1]]};
 const ACTS=new Proxy(ACTS0,{get:(o,k)=>[...(o[k]||[]),['gatos',room.toy?'Terminar de jugar':'Jugar con los gatitos','i_ovillo',room.toy?'':'ovillo']]});
+/* ===== la tele ===== */
+const HEADLINES=['ÚLTIMO MOMENTO: confirman que Sofía es la más linda del mundo','Panda se enoja otra vez y nadie sabe por qué','Percha tira un vaso de la mesa: “fue sin querer”, declaró','Expertos confirman: Axel extraña a Sofía un montón','Récord: pareja come 3 baldes de pochoclo en una peli','Robot guardián reporta sincronía de pareja al 100 %','Se acerca el 16: fuentes indican que habrá festejo','Estudio revela que los abrazos de cinco minutos son los mejores'];
+const NOVELA=[['p_volar','—Prometeme que vamos a volar juntos.'],['v_abrazo','—Aunque estemos lejos, siempre vuelvo a vos.'],['v_beso','—¿Y eso? —Un besito de adelanto.'],['p_bailar','—Bailemos, aunque no sepamos.'],['v_enojo','—¡No me hablés! —…¿un helado? —Bueno, dale.'],['p_cama','Continuará… 💗']];
+const CHANNELS=['Nuestra historia','Canal Panda y Percha','Noticias del amor','Novela: Amor a distancia'];
+const tv={ch:0,t0:0,noise:0};
+function tvSwitch(){tv.ch=(tv.ch+1)%CHANNELS.length;tv.t0=T;tv.noise=.35;tone(1800,.05,'square',.03);toast('📺 '+CHANNELS[tv.ch],1800)}
+function drawTV(cx,cy,w){const h=w*.62,x=cx-w/2,y=cy-h/2,t=T-tv.t0;
+ g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=18;g.fillStyle='#4a3030';rrect(x-14,y-14,w+28,h+40,18);g.fill();g.restore();
+ g.fillStyle='#2a1d1d';g.fillRect(cx-6,y+h+26,12,16);g.fillRect(cx-40,y+h+40,80,6);
+ g.fillStyle='#c9a27a';g.beginPath();g.arc(x+w-6,y+h+12,5,0,7);g.arc(x+w-22,y+h+12,5,0,7);g.fill();
+ g.save();rrect(x,y,w,h,10);g.clip();
+ const glow=g.createLinearGradient(0,y,0,y+h);
+ if(tv.ch===0){const k=Math.floor(t/3.2)%ALBUM.length,[im,cap]=ALBUM[k];g.fillStyle='#f6e3cf';g.fillRect(x,y,w,h);img(im,cx,y+h*.46,Math.min(w*.62,h*.78/ar(im)),null,{sx:1+((t/3.2)%1)*.06,sy:1+((t/3.2)%1)*.06});g.fillStyle='rgba(40,20,30,.65)';g.fillRect(x,y+h-34,w,34);g.fillStyle='#fff';g.font='700 18px Nunito';g.textAlign='center';g.fillText(cap,cx,y+h-11)}
+ else if(tv.ch===1){glow.addColorStop(0,'#bfe3f0');glow.addColorStop(1,'#e9f5dd');g.fillStyle=glow;g.fillRect(x,y,w,h);g.fillStyle='#9fc78a';g.fillRect(x,y+h*.78,w,h*.22);
+  const px=x+((t*60)%(w+160))-80;img('c_gris_'+(Math.floor(t*6)%2?'walk1':'walk2'),px,y+h*.86,h*.42,null,{ax:.5,ay:1});
+  const st=['play','belly','sit','play'][Math.floor(t/1.5)%4];img('c_esmo_'+st,x+w*.72,y+h*.86,h*.38,null,{ax:.5,ay:1,rot:st==='play'?Math.sin(t*8)*.08:0});
+  img('i_ovillo',x+w*.72+Math.sin(t*3)*30,y+h*.8,h*.14,null,{rot:t*4});g.fillStyle='#3a2530';g.font='900 17px Nunito';g.textAlign='left';g.fillText('🐾 EN VIVO',x+10,y+24)}
+ else if(tv.ch===2){glow.addColorStop(0,'#24376b');glow.addColorStop(1,'#3e5aa0');g.fillStyle=glow;g.fillRect(x,y,w,h);g.fillStyle='#c62f3a';g.fillRect(x,y+10,w*.62,30);g.fillStyle='#fff';g.font='900 17px Nunito';g.textAlign='left';g.fillText('NOTICIAS DEL AMOR',x+10,y+31);
+  img('i_robot_hola',x+w*.76,y+h*.72,h*.5,null,{ax:.5,ay:1,rot:Math.sin(t*4)*.05});g.fillStyle='#8a5a3c';g.fillRect(x+w*.55,y+h*.66,w*.45,h*.1);
+  const hl=HEADLINES[Math.floor(t/5)%HEADLINES.length];g.fillStyle='#ffd34d';g.fillRect(x,y+h-40,w,40);g.fillStyle='#24376b';g.font='800 18px Nunito';const tw=g.measureText(hl).width;g.fillText(hl,x+w-((t%5)/5)*(tw+w),y+h-14)}
+ else{const k=Math.floor(t/3.6)%NOVELA.length,[im,line]=NOVELA[k];glow.addColorStop(0,'#5b3a5e');glow.addColorStop(1,'#e8a3a8');g.fillStyle=glow;g.fillRect(x,y,w,h);for(let i=0;i<14;i++){g.fillStyle='rgba(255,220,230,.35)';heartPath(x+((i*73+t*20)%w),y+((i*41+t*14)%h),6);g.fill()}
+  img(im,cx,y+h*.74,h*.62/Math.max(ar(im),.6)*.9,null,{ax:.5,ay:1});g.fillStyle='rgba(20,10,20,.7)';g.fillRect(x,y+h-38,w,38);g.fillStyle='#fff';g.font='italic 600 16px Fraunces,Georgia,serif';g.textAlign='center';g.fillText(line,cx,y+h-13)}
+ if(tv.noise>0){tv.noise-=1/60;for(let i=0;i<260;i++){g.fillStyle=Math.random()<.5?'#fff':'#333';g.fillRect(x+Math.random()*w,y+Math.random()*h,3,3)}}
+ g.fillStyle='rgba(255,255,255,.06)';for(let yy=y;yy<y+h;yy+=4)g.fillRect(x,yy,w,1);g.restore();
+ const gl2=g.createRadialGradient(cx,cy,0,cx,cy,w);gl2.addColorStop(0,'rgba(170,200,255,.12)');gl2.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl2;g.fillRect(cx-w,cy-w,w*2,w*2)}
+const POSE_TXT={s_caricia:['Te acaricia la cabeza 🥰','Mimos de los buenos'],s_beso:['Besito en la frente 💋','Muak, en la frente'],s_pochoclo:['¡Te doy pochoclo en la boca! 🍿','Abrí grande… ¡adentro!'],b_beso:['Beso de buenas noches 💋','Dormí bien, mi niña'],b_cucharita:['Abrazo de cucharita 🥄','Calentitos los dos']};
 const room={
  exit(){this.toy=null;cats.forEach(c=>c.chase=null)},
  enter(k){this.k=k;this.m=null;this.toy=null;this.swing=.15;this.sv=0;this.tv=1;$('#hud').hidden=false;couple.room=k;couple.fade=1;couple.fadeDir=0;couple.a.forEach((a,i)=>{if(a.u<.1||a.u>.9)a.u=a.tu=.4+i*.2});this.L=roomLayout(k);this.panel();back('‹ Casa',()=>go(zoom,this.k,true))},
  resize(){this.L=roomLayout(this.k);this.panel()},
  panel(){const r=ROOMS[this.k],L=this.L,top=(L.y+L.h+14)/H*100;
-  if(this.m){const m=MOMENTS[this.m];const p=panel(`<h2>${r.n}</h2><p>${m.text}</p><div class="acts">${this.m==='cama'?'<button class="act game" id="mA"><img src="a/i_estrella.webp" alt=""><span>Soñar<small>elige un sueño</small></span></button>':this.m==='columpio'?'<button class="act game" id="mA"><img src="a/i_corazon.webp" alt=""><span>Empujar</span></button>':'<button class="act game" id="mA"><img src="a/i_corazon.webp" alt=""><span>Darle cariño</span></button>'}<button class="act" id="mB"><span>${this.m==='cama'?'Despertar':'Terminar'}</span></button></div>`);
-   p.style.top=top+'%';$('#mA').onclick=()=>{sfx.tap();if(this.m==='cama')dreams();else if(this.m==='columpio')this.push();else{const L=this.L;burst(L.x+L.w*.45,L.y+L.h*.45,10);sfx.heart();addHearts(1)}};$('#mB').onclick=()=>{sfx.tap();this.m=null;this.panel()};return}
+  if(this.m){const m=MOMENTS[this.m];const B=(id,ic,t,sm='',gm=0)=>`<button class="act${gm?' game':''}" data-m="${id}"><img src="a/${ic}.webp" alt=""><span>${t}${sm?`<small>${sm}</small>`:''}</span></button>`;
+   const btns=this.m==='tele'?B('s_caricia','s_caricia','Acariciarle la cabeza','',1)+B('s_beso','s_beso','Beso en la frente','',1)+B('s_pochoclo','s_pochoclo','Darle pochoclo','en la boca',1)+B('canal','i_estrella','Cambiar de canal',CHANNELS[tv.ch])
+    :this.m==='cama'?B('b_cucharita','b_cucharita',this.spoon?'Soltar abrazo':'Abrazo de cucharita','',1)+B('b_beso','b_beso','Beso en la frente','',1)+B('soñar','i_estrella','Soñar','elegí un sueño')
+    :B('empujar','i_corazon','Empujar','',1);
+   const p=panel(`<h2>${r.n}</h2><p>${m.text}</p><div class="acts">${btns}<button class="act wide" id="mB"><span>${this.m==='cama'?'Despertar':'Terminar'}</span></button></div>`);
+   p.style.top=top+'%';p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sfx.tap();this.mAct(b.dataset.m)});$('#mB').onclick=()=>{sfx.tap();this.m=null;this.pose=null;this.spoon=false;this.panel()};return}
   const p=panel(`<h2>${r.n}</h2><p>${r.d}</p><div class="acts">${ACTS[this.k].map(([id,n,ic,sm,gm])=>`<button class="act${gm?' game':''}" data-a="${id}"><img src="a/${ic}.webp" alt=""><span>${n}<small>${sm}</small></span></button>`).join('')}</div>`);
   p.style.top=top+'%';p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sfx.tap();this.act(b.dataset.a)})},
  move(x,y){if(this.toy&&this.toy.drag){const L=this.L;const u=clamp((x-L.x-L.w*.08)/(L.w*.84),.06,.94);this.toy.vu=(u-this.toy.u)*20;this.toy.u=u;this.toy.px=x}},
  up(){if(this.toy&&this.toy.drag){this.toy.drag=false}},
+ mAct(a){const L=this.L,m=MOMENTS[this.m],[mx,my]=this.P(m.cx,m.b);
+  if(a==='canal'){tvSwitch();this.panel();return}if(a==='soñar'){dreams();return}if(a==='empujar'){this.push();return}
+  if(a==='b_cucharita'){this.spoon=!this.spoon;this.pose=null;if(this.spoon){toast(pick(POSE_TXT.b_cucharita));burst(mx,my-m.w*L.s*.4,10);sfx.heart();addHearts(1)}this.panel();return}
+  this.pose=a;this.poseT=a==='s_pochoclo'?3.2:2.8;toast(pick(POSE_TXT[a]));sfx.heart();if(a!=='s_pochoclo'){setTimeout(()=>{burst(mx,my-m.w*L.s*.55,12)},250)}else{for(let i=0;i<8;i++)fx.push({k:'pop',x:mx+R(-30,30),y:my-m.w*L.s*.5,vx:R(-90,90),vy:R(-260,-140),life:1.2,max:1.2,s:R(8,13)})}
+  if(Math.random()<.6)addHearts(1,mx,my-m.w*L.s*.6)},
  act(a){if(a==='gatos'){if(this.toy){this.toy=null;cats.forEach(c=>{c.chase=null;c.st='sit';c.t=2});this.panel();return}const here=cats.filter(c=>c.room===this.k);cats.forEach(c=>{if(c.room!==this.k){c.room=this.k;c.u=c.who==='gris'?-.05:1.05;c.st='walk'}});if(here.length<2)toast('¡Vinieron re rápido! 🐾');meow();this.toy={u:.5,vu:0,spin:0,drag:false};toast('Arrastrá el ovillo de un lado a otro 🧶');this.panel();return}
   if(a==='disco'){tocadiscos();return}
   if(a==='poema'){poemClub();return}if(a==='quiz'){go(quiz);return}if(a==='mispoemas'){myPoems();return}
@@ -303,7 +339,7 @@ const room={
   })[a]()},
  P(ix,iy){const r=ROOMS[this.k].r,L=this.L;return[L.x+(ix-r[0])*L.s,L.y+(iy-r[1])*L.s]},
  push(){this.sv+=.9*(Math.sign(Math.sin(this.swing))||1)*-1;this.amp=Math.min(.5,(this.amp||.15)+.08);sfx.whoosh();const[px,py]=this.P(858,1100);burst(px,py,5);if(Math.random()<.5)addHearts(1,px,py-60)},
- update(dt){updCouple(dt,!this.m);updCats(dt,this.k);robot.wave-=dt;this.amp=Math.max(.12,(this.amp||.15)-dt*.03);if(this.toy){const t=this.toy;if(!t.drag){t.vu*=Math.pow(.25,dt);t.u=clamp(t.u+t.vu*dt,.06,.94)}t.spin+=t.vu*20*dt+(t.drag?.2:0);this.toyT=(this.toyT||0)+dt;if(this.toyT>4){this.toyT=0;const nb=cats.filter(c=>c.room===this.k&&c.st==='play').length;if(nb)addHearts(nb)}for(const c of cats)if(c.room===this.k)c.chase=t.u}},
+ update(dt){if(this.pose){this.poseT-=dt;if(this.poseT<=0)this.pose=null}updCouple(dt,!this.m);updCats(dt,this.k);robot.wave-=dt;this.amp=Math.max(.12,(this.amp||.15)-dt*.03);if(this.toy){const t=this.toy;if(!t.drag){t.vu*=Math.pow(.25,dt);t.u=clamp(t.u+t.vu*dt,.06,.94)}t.spin+=t.vu*20*dt+(t.drag?.2:0);this.toyT=(this.toyT||0)+dt;if(this.toyT>4){this.toyT=0;const nb=cats.filter(c=>c.room===this.k&&c.st==='play').length;if(nb)addHearts(nb)}for(const c of cats)if(c.room===this.k)c.chase=t.u}},
  draw(dt){const L=this.L,r=ROOMS[this.k].r,{nf}=drawSky(0,H);g.fillStyle='rgba(30,21,32,.85)';g.fillRect(0,0,W,H);
   g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=30;g.shadowOffsetY=10;g.fillStyle='#000';rrect(L.x,L.y,L.w,L.h,22);g.fill();g.restore();
   g.save();rrect(L.x,L.y,L.w,L.h,22);g.clip();
@@ -313,9 +349,12 @@ const room={
   this.decor(dt,nf);
   const fy=this.P(0,ROOMS[this.k].f)[1],ch=L.h*(this.k==='jardin'?.5:.62);
   if(this.m){const m=MOMENTS[this.m],[mx,my]=this.P(m.cx,m.b);
-   if(this.m==='cama'){img('p_cama',mx,my,m.w*L.s,null,{ax:.5,ay:1,sy:1+Math.sin(T*1.2)*.01});g.fillStyle='rgba(15,15,50,.38)';g.fillRect(L.x,L.y,L.w,L.h);const[lx,ly]=this.P(522,440);const gl=g.createRadialGradient(lx,ly,0,lx,ly,200);gl.addColorStop(0,'rgba(255,200,120,.35)');gl.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=gl;g.fillRect(L.x,L.y,L.w,L.h);if(Math.random()<dt*1.2)fx.push({k:'z',txt:pick(['z','Z']),x:mx+R(-20,40),y:my-m.w*L.s*.55,vx:18,vy:-34,life:2.4,max:2.4,s:R(22,36),c:'#eef'})}
-   else if(this.m==='tele'){const[tx,ty]=this.P(521,845);const c=['#9fd2ff','#ffd29f','#ffb3c8','#c8ffcf'][Math.floor(T*1.5)%4];g.globalAlpha=.5+.2*Math.sin(T*9);const gl=g.createRadialGradient(tx,ty,0,tx,ty,170);gl.addColorStop(0,c);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(tx-170,ty-170,340,340);g.globalAlpha=1;
-    g.fillStyle=c;rrect(tx-38*L.s,ty-24*L.s,76*L.s,48*L.s,8);g.fill();g.fillStyle='#e56f7c';heartPath(tx,ty,9*L.s+Math.sin(T*4)*2);g.fill();img('p_sofa',mx,my,m.w*L.s,null,{ax:.5,ay:1,sy:1+Math.sin(T*2)*.008});if(Math.random()<dt*1.5)fx.push({k:'pop',x:mx+R(-10,10),y:my-m.w*L.s*.42,vx:R(-60,60),vy:R(-220,-140),life:1,max:1,s:R(8,13)})}
+   if(this.m==='cama'){const ck=this.pose&&ok(IMG[this.pose])?this.pose:this.spoon&&ok(IMG.b_cucharita)?'b_cucharita':'p_cama';img(ck,mx,my,(ck==='p_cama'?m.w:300)*L.s,null,{ax:.5,ay:1,sy:1+Math.sin(T*1.2)*.01});g.fillStyle='rgba(15,15,50,.38)';g.fillRect(L.x,L.y,L.w,L.h);const[lx,ly]=this.P(522,440);const gl=g.createRadialGradient(lx,ly,0,lx,ly,200);gl.addColorStop(0,'rgba(255,200,120,.35)');gl.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=gl;g.fillRect(L.x,L.y,L.w,L.h);if(Math.random()<dt*1.2)fx.push({k:'z',txt:pick(['z','Z']),x:mx+R(-20,40),y:my-m.w*L.s*.55,vx:18,vy:-34,life:2.4,max:2.4,s:R(22,36),c:'#eef'})}
+   else if(this.m==='tele'){const[tx,ty]=this.P(521,845);const c=['#9fd2ff','#ffd29f','#ffb3c8','#c8ffcf'][tv.ch];g.globalAlpha=.35+.15*Math.sin(T*7);const gl=g.createRadialGradient(tx,ty,0,tx,ty,220);gl.addColorStop(0,c);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(tx-220,ty-220,440,440);g.globalAlpha=1;
+    g.fillStyle='rgba(20,15,35,.35)';g.fillRect(L.x,L.y,L.w,L.h);
+    const sk=this.pose&&ok(IMG[this.pose])?this.pose:ok(IMG.s_compartir)?'s_compartir':'p_sofa';img(sk,mx,my,(sk==='p_sofa'?m.w:255)*L.s,null,{ax:.5,ay:1,sy:1+Math.sin(T*2)*.008});
+    drawTV(L.x+L.w*.73,L.y+L.h*.33,L.w*.42);
+    if(!this.pose&&Math.random()<dt*1.2)fx.push({k:'pop',x:mx+R(-10,10),y:my-m.w*L.s*.42,vx:R(-60,60),vy:R(-220,-140),life:1,max:1,s:R(8,13)})}
    else if(this.m==='columpio'){this.sv+=-Math.sin(this.swing)*9*dt;this.sv*=.995;this.swing+=this.sv*dt;if(Math.abs(this.swing)<.02&&Math.abs(this.sv)<.1)this.sv=.6;
     const[px,py]=this.P(858,1035);const h=m.w*L.s*ar('p_columpio');img('p_columpio',px,py,m.w*L.s,h,{ax:.5,ay:0,rot:this.swing*.5});if(Math.random()<dt*2)fx.push({k:'heart',x:px+R(-40,40),y:py+h*.4,vx:R(-30,30),vy:R(-90,-40),life:1.2,max:1.2,s:R(7,12),c:'#f29aa0'})}}
   else drawCouple(L.x+L.w*.08,L.w*.84,fy,ch);
@@ -335,6 +374,7 @@ const room={
   if(this.toy){const tx=L.x+L.w*.08+this.toy.u*L.w*.84;if(Math.abs(x-tx)<ch0*.18&&y>fy0-ch0*.3){this.toy.drag=true;this.toy.lx=x;sfx.pop();return}}
   if(!this.m&&tapCats(x,y,this.k,L.x+L.w*.08,L.w*.84,fy0,ch0))return;
   if(this.k==='jardin'&&Math.hypot(ix-1030,iy-1200)<80){tapRobot(x,y);return}
+  if(this.m==='tele'&&x>L.x+L.w*.4&&y<L.y+L.h*.55){tvSwitch();this.panel();return}
   if(this.m){if(this.m==='columpio')this.push();else{burst(x,y,6);sfx.heart();if(Math.random()<.3)addHearts(1,x,y)}return}
   const fy=this.P(0,ROOMS[this.k].f)[1],ch=L.h*(this.k==='jardin'?.5:.62);if(tapCouple(x,y,L.x+L.w*.08,L.w*.84,fy,ch))return;
   const hot=HOT[this.k]||[];for(const h of hot){if(Math.hypot(ix-h[0],iy-h[1])<h[2]){h[3].call(this,x,y);return}}
